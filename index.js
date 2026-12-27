@@ -1,32 +1,56 @@
 const express = require('express');
-const QRCode = require('qrcode');
 const pino = require('pino');
 const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
 const { perguntarIA } = require('./ai');
 
-const app = express();
+const NUMERO = '5511918448331';
+const APP_URL = 'https://bot-ia-whatsapp-swmr.onrender.com';
 const PORT = process.env.PORT || 3000;
-let qrAtual = null;
+
+const app = express();
+let codigoAtual = null;
 let conectado = false;
 
-app.get('/', (req, res) => res.send(conectado ? 'Bot IA Online e Conectado!' : 'Bot IA Online (acesse /qr)'));
-app.get('/qr', async (req, res) => {
-  if (conectado) return res.send('<h2>WhatsApp já conectado!</h2>');
-  if (!qrAtual) return res.send('<h2>Gerando QR Code... atualize em 5s.</h2>');
-  const img = await QRCode.toDataURL(qrAtual);
-  res.send(`<html><body style="display:flex;justify-content:center;align-items:center;height:100vh;background:#111;"><img src="${img}" style="width:300px"/></body></html>`);
+app.get('/', (req, res) => {
+  if (conectado) return res.send('<h2>WhatsApp Conectado e Bot IA Online!</h2>');
+  if (codigoAtual) return res.send(`<h2 style="font-family:sans-serif">Código de Pareamento: <span style="letter-spacing:3px">${codigoAtual}</span></h2>`);
+  res.send('<h2 style="font-family:sans-serif">Gerando código de acesso... atualize a página em 5 segundos.</h2>');
 });
+
 app.listen(PORT, () => console.log(`Servidor na porta ${PORT}`));
+
+setInterval(() => fetch(APP_URL).catch(() => {}), 10 * 60 * 1000);
 
 async function iniciarBot() {
   const { state, saveCreds } = await useMultiFileAuthState('auth');
   const { version } = await fetchLatestBaileysVersion();
-  const sock = makeWASocket({ version, auth: state, logger: pino({ level: 'silent' }) });
+  const sock = makeWASocket({
+    version,
+    auth: state,
+    logger: pino({ level: 'silent' }),
+    browser: ['Ubuntu', 'Chrome', '20.0.04'],
+    printQRInTerminal: false
+  });
+
+  if (!sock.authState.creds.registered) {
+    setTimeout(async () => {
+      try {
+        const code = await sock.requestPairingCode(NUMERO);
+        codigoAtual = code?.match(/.{1,4}/g)?.join('-') || code;
+        console.log(`CÓDIGO DE PAREAMENTO: ${codigoAtual}`);
+      } catch (err) {
+        console.error('Erro ao gerar código:', err.message);
+      }
+    }, 3000);
+  }
 
   sock.ev.on('creds.update', saveCreds);
-  sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
-    if (qr) { qrAtual = qr; conectado = false; }
-    if (connection === 'open') { qrAtual = null; conectado = true; console.log('WhatsApp conectado!'); }
+  sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
+    if (connection === 'open') {
+      conectado = true;
+      codigoAtual = null;
+      console.log('WhatsApp conectado!');
+    }
     if (connection === 'close') {
       conectado = false;
       if (lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) iniciarBot();
