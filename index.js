@@ -9,10 +9,11 @@ const FIREBASE_URL=(process.env.FIREBASE_URL||'https://bot-ia-2961e-default-rtdb
 const APP_URL=(process.env.APP_URL||'https://bot-ia-whatsapp-swmr.onrender.com').replace(/\/+$/,'');
 const ADMIN_KEY=process.env.ADMIN_KEY||'loja123';
 const DONO=String(process.env.DONO_NUMERO||'').replace(/\D/g,'');
-const DEBOUNCE_MS=6000,PAUSA_HUMANO_MS=2*60*60*1000;
+const DEBOUNCE_MS=6000,PAUSA_HUMANO_MS=2*60*60*1000,MAX_TENTATIVAS_RECONEXAO=5;
 
 let NUMERO_BOT=String(process.env.BOT_NUMERO||'').replace(/\D/g,'');
 let sockAtual=null,pairingRequested=false,permitirPareamento=false;
+let reconnectTimer=null,tentativasReconexao=0,conflitosSeguidos=0,ultimoConflito=0;
 const painelBot={status:'close',pairingCode:null,logs:[]};
 const buffers=new Map(),pausas=new Map(),botSent=new Set();
 
@@ -24,9 +25,23 @@ function logPainel(msg){
   console.log(msg);
 }
 
+function cancelarReconexao(){if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}}
+function proximoDelayBackoff(){tentativasReconexao++;return Math.min(5000*Math.pow(2,Math.min(tentativasReconexao-1,4)),60000);}
+function agendarReconexao(ms){
+  if(reconnectTimer)return;
+  reconnectTimer=setTimeout(()=>{
+    reconnectTimer=null;
+    connectToWhatsApp(false).catch((err)=>{
+      logPainel('[Conexão] Falha ao reconectar: '+(err?.message||err));
+      if(tentativasReconexao<MAX_TENTATIVAS_RECONEXAO)agendarReconexao(proximoDelayBackoff());
+      else{painelBot.status='close';logPainel('[Conexão] Limite de tentativas atingido. Reconexão automática pausada.');}
+    });
+  },ms);
+}
+
 process.on('unhandledRejection',(r)=>{if(r?.message!=='bad-request')console.error('[Processo] unhandledRejection:',r?.message||r);});
 process.on('uncaughtException',(e)=>console.error('[Processo] uncaughtException:',e?.message||e));
-process.on('SIGTERM',()=>{try{if(sockAtual){sockAtual.ev.removeAllListeners();sockAtual.end(undefined);}}catch(_){}setTimeout(()=>process.exit(0),500);});
+process.on('SIGTERM',()=>{cancelarReconexao();try{if(sockAtual){sockAtual.ev.removeAllListeners();sockAtual.end(undefined);}}catch(_){}setTimeout(()=>process.exit(0),500);});
 
 // PERSISTÊNCIA DE SESSÃO NO FIREBASE RTDB (/baileys_auth e /bot_config)
 const sanitizeRtdbKey=(k)=>String(k??'').replace(/[.#$[\]/%]/g,'_');
@@ -199,6 +214,7 @@ async function processarBuffer(jid){
 
 // CONEXÃO WHATSAPP
 async function connectToWhatsApp(comPareamento=false){
+  cancelarReconexao();
   if(sockAtual){try{sockAtual.ev.removeAllListeners();sockAtual.end(undefined);}catch(_){}sockAtual=null;}
   await carregarNumeroFirebase();
   permitirPareamento=comPareamento;
@@ -252,29 +268,60 @@ async function connectToWhatsApp(comPareamento=false){
 
     if(connection==='close'){
       pairingRequested=false;
-      const statusCode=lastDisconnect?.error?.output?.statusCode;
+      const err=lastDisconnect?.error;
+      const statusCode=err?.output?.statusCode;
+      const errMsg=String(err?.message||err?.output?.payload?.message||'').toLowerCase();
+      const isConflict=statusCode===DisconnectReason.connectionReplaced||errMsg.includes('conflict')||errMsg.includes('replaced');
       try{sock.ev.removeAllListeners();}catch(_){}
       if(sockAtual===sock)sockAtual=null;
 
       if(statusCode===DisconnectReason.restartRequired){
-        logPainel('[Conexão] Finalizando pareamento...');
-        connectToWhatsApp(false).catch((e)=>logPainel('[Erro] '+e.message));
+        logPainel('[Conexão] Reinício solicitado pelo WhatsApp (restartRequired)...');
+        agendarReconexao(1500);
         return;
       }
 
-      painelBot.status='close';
       painelBot.pairingCode=null;
       permitirPareamento=false;
 
-      if(statusCode===DisconnectReason.loggedOut){
-        logPainel('[Conexão] Desconectado (loggedOut). Limpando sessão...');
+      const sessaoPerdida=statusCode===DisconnectReason.loggedOut||statusCode===DisconnectReason.badSession||statusCode===DisconnectReason.multideviceMismatch||statusCode===403;
+      if(sessaoPerdida||!sock.authState.creds?.registered){
+        painelBot.status='close';
+        cancelarReconexao();
+        logPainel(`[Conexão] Sessão encerrada (código ${statusCode??'desconhecido'}). Limpando sessão e pausando reconexão.`);
         await clearFirebaseAuthSession();
-      }else{
-        logPainel(`[Conexão] Bot desconectado (código ${statusCode??'desconhecido'}). Use o painel para reconectar.`);
+        return;
       }
+
+      if(tentativasReconexao>=MAX_TENTATIVAS_RECONEXAO){
+        painelBot.status='close';
+        cancelarReconexao();
+        logPainel(`[Conexão] ${MAX_TENTATIVAS_RECONEXAO} falhas seguidas. Reconexão automática pausada. Use o painel para reconectar.`);
+        return;
+      }
+
+      if(isConflict){
+        const agora=Date.now();
+        if(agora-ultimoConflito>5*60*1000)conflitosSeguidos=0;
+        ultimoConflito=agora;
+        conflitosSeguidos++;
+        tentativasReconexao++;
+        const esperaConflito=Math.min(25000*Math.pow(2,conflitosSeguidos-1),120000);
+        painelBot.status='connecting';
+        logPainel(`[Conexão] Conflito de sessão. Tentativa ${tentativasReconexao}/${MAX_TENTATIVAS_RECONEXAO} em ${Math.round(esperaConflito/1000)}s...`);
+        agendarReconexao(esperaConflito);
+        return;
+      }
+
+      const espera=proximoDelayBackoff();
+      painelBot.status='connecting';
+      logPainel(`[Conexão] Queda (código ${statusCode??'desconhecido'}). Tentativa ${tentativasReconexao}/${MAX_TENTATIVAS_RECONEXAO} em ${Math.round(espera/1000)}s...`);
+      agendarReconexao(espera);
     }else if(connection==='open'){
       pairingRequested=false;
       permitirPareamento=false;
+      tentativasReconexao=0;
+      conflitosSeguidos=0;
       painelBot.status='open';
       painelBot.pairingCode=null;
       logPainel('✅ [WhatsApp] Bot conectado!');
@@ -330,24 +377,30 @@ app.post('/api/bot/parear',auth,async(req,res)=>{
   await carregarNumeroFirebase();
   if(!NUMERO_BOT||NUMERO_BOT.length<10)return res.status(400).json({erro:'Salve o número do bot antes de gerar o código.'});
   logPainel(`[Painel] Nova conexão solicitada para ${NUMERO_BOT}...`);
+  cancelarReconexao();
   await clearFirebaseAuthSession();
   pairingRequested=false;
+  tentativasReconexao=0;
   painelBot.pairingCode=null;
   connectToWhatsApp(true).catch((e)=>logPainel('[Erro] '+e.message));
   res.json({ok:true,mensagem:'Gerando código! Aguarde alguns segundos...'});
 });
 app.post('/api/bot/reconectar',auth,(req,res)=>{
   logPainel('[Painel] Reconexão manual solicitada...');
+  cancelarReconexao();
   pairingRequested=false;
+  tentativasReconexao=0;
   connectToWhatsApp(false).catch((e)=>logPainel('[Erro] '+e.message));
   res.json({ok:true,mensagem:'Tentando reconectar com a sessão salva...'});
 });
 app.post('/api/bot/limpar',auth,async(req,res)=>{
   logPainel('[Painel] Limpando sessão no Firebase...');
+  cancelarReconexao();
   try{if(sockAtual){sockAtual.ev.removeAllListeners();sockAtual.end(undefined);sockAtual=null;}}catch(_){}
   await clearFirebaseAuthSession();
   pairingRequested=false;
   permitirPareamento=false;
+  tentativasReconexao=0;
   painelBot.pairingCode=null;
   painelBot.status='close';
   res.json({ok:true,mensagem:'Sessão limpa! Clique em Nova Conexão quando quiser parear.'});
