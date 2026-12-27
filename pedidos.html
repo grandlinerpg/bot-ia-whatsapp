@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Pedidos — Loja IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top,#1a1f2c,#0b0d13);color:#e8eaf0;min-height:100vh;padding:18px;display:flex;justify-content:center}
+.wrap{width:100%;max-width:780px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:'Cinzel',serif;color:#f6d365;text-align:center;font-size:1.5rem;letter-spacing:1px}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nav a{text-align:center;text-decoration:none;padding:9px 8px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;font-size:.84rem;font-weight:600}
+.nav a.active{background:linear-gradient(135deg,rgba(246,211,101,0.22),rgba(253,160,133,0.18));border-color:#f6d365;color:#f6d365}
+.card{background:rgba(255,255,255,0.05);border:1px solid rgba(246,211,101,0.22);border-radius:14px;padding:15px;backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:rgba(0,0,0,0.32);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.15rem;color:#f6d365}
+.stat span{font-size:.7rem;color:#94a3b8;text-transform:uppercase}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+label{font-size:.74rem;color:#aab2c5;text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:4px}
+input,select{width:100%;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.45);color:#fff;font-size:.88rem;outline:none;font-family:inherit}
+input:focus,select:focus{border-color:#f6d365}
+button{padding:9px 13px;border-radius:8px;border:none;font-weight:600;cursor:pointer;font-size:.84rem;transition:.15s}
+button:active{transform:scale(.98)}
+.btn-gold{background:linear-gradient(135deg,#f6d365,#fda085);color:#111}
+.btn-dark{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.15)}
+.btn-red{background:#dc2626;color:#fff}
+.btn-green{background:#16a34a;color:#fff}
+.btn-sm{padding:6px 10px;font-size:.78rem}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;padding:6px 11px;border-radius:20px;font-size:.76rem}
+.pill.active{border-color:#f6d365;color:#f6d365;background:rgba(246,211,101,0.14)}
+.order{background:rgba(0,0,0,0.34);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:8px}
+.o-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.o-code{font-weight:700;color:#f6d365;font-size:.95rem}
+.o-meta{font-size:.76rem;color:#94a3b8}
+.o-box{background:rgba(255,255,255,0.04);border-radius:8px;padding:8px 10px;font-size:.82rem;line-height:1.45;color:#e2e8f0}
+.o-total{font-weight:700;color:#4ade80;font-size:.96rem}
+.badge{padding:3px 9px;border-radius:20px;font-size:.7rem;font-weight:700;text-transform:uppercase}
+.st-pendente{background:rgba(246,211,101,0.18);color:#f6d365;border:1px solid #f6d365}
+.st-confirmado{background:rgba(59,130,246,0.18);color:#60a5fa;border:1px solid #3b82f6}
+.st-enviado{background:rgba(168,85,247,0.18);color:#c084fc;border:1px solid #a855f7}
+.st-entregue{background:rgba(34,197,94,0.18);color:#4ade80;border:1px solid #22c55e}
+.st-cancelado{background:rgba(239,68,68,0.18);color:#f87171;border:1px solid #ef4444}
+.item-row{display:grid;grid-template-columns:2fr .7fr 1fr auto;gap:6px;align-items:center}
+.msg{font-size:.82rem;text-align:center;min-height:18px;color:#f6d365}
+.warn{background:rgba(234,179,8,0.14);border:1px solid rgba(234,179,8,0.45);color:#fde047;border-radius:10px;padding:10px 12px;font-size:.82rem;display:none}
+@media(max-width:580px){.stats{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.item-row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pedidos da Loja</h1>
+  <nav class="nav">
+    <a href="bot.html">Bot</a>
+    <a href="estoque.html">Estoque</a>
+    <a href="pedidos.html" class="active">Pedidos</a>
+  </nav>
+  <div class="warn" id="fbWarn">Configure <b>FB_BASE</b> no topo do script com a URL do seu novo Firebase Realtime Database.</div>
+
+  <div class="stats">
+    <div class="stat"><b id="stTot">0</b><span>Pedidos</span></div>
+    <div class="stat"><b id="stPend">0</b><span>Pendentes</span></div>
+    <div class="stat"><b id="stAnd">0</b><span>Conf./Enviados</span></div>
+    <div class="stat"><b id="stFat">R$ 0,00</b><span>Faturamento</span></div>
+  </div>
+
+  <div class="row between">
+    <button class="btn-gold btn-sm" onclick="toggleManual()">+ Novo Pedido Manual</button>
+    <div class="row" style="gap:6px">
+      <button class="btn-dark btn-sm" onclick="exportarCsv()">Exportar CSV</button>
+      <button class="btn-dark btn-sm" onclick="carregar()">Atualizar</button>
+    </div>
+  </div>
+  <div class="msg" id="feedback"></div>
+
+  <div class="card" id="cardManual" style="display:none">
+    <b style="color:#f6d365;font-size:.92rem">Registrar Pedido Manual</b>
+    <div class="grid2">
+      <div><label>Cliente</label><input id="mCli" placeholder="Nome completo"></div>
+      <div><label>WhatsApp (DDI+DDD+Número)</label><input id="mWpp" placeholder="5511999999999" inputmode="numeric"></div>
+    </div>
+    <div class="grid2">
+      <div><label>Pagamento</label>
+        <select id="mPag"><option>Pix</option><option>Pagamento na entrega</option><option>Cartão</option><option>Dinheiro</option></select>
+      </div>
+      <div><label>CEP</label><input id="mCep" placeholder="13560000" inputmode="numeric"></div>
+    </div>
+    <div><label>Endereço completo</label><input id="mEnd" placeholder="Rua, número, bairro, cidade - UF"></div>
+    <div>
+      <div class="row between" style="margin-bottom:4px">
+        <label style="margin:0">Itens</label>
+        <button class="btn-dark btn-sm" type="button" onclick="addLinhaItem()">+ Item</button>
+      </div>
+      <div id="mItens" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+    <div><label>Observações (opcional)</label><input id="mObs" placeholder="Troco, horário de entrega, etc."></div>
+    <div class="row between">
+      <span class="o-total" id="mTotal">Total: R$ 0,00</span>
+      <div class="row" style="gap:6px">
+        <button class="btn-dark btn-sm" onclick="toggleManual()">Fechar</button>
+        <button class="btn-gold btn-sm" onclick="salvarManual()">Salvar Pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <input id="inpBusca" placeholder="Buscar por código, cliente, WhatsApp, CEP ou produto...">
+    <div class="pills" id="filtros">
+      <button class="pill active" data-f="todos">Todos</button>
+      <button class="pill" data-f="pendente">Pendentes</button>
+      <button class="pill" data-f="confirmado">Confirmados</button>
+      <button class="pill" data-f="enviado">Enviados</button>
+      <button class="pill" data-f="entregue">Entregues</button>
+      <button class="pill" data-f="cancelado">Cancelados</button>
+    </div>
+    <div id="lista" style="display:flex;flex-direction:column;gap:10px">Carregando...</div>
+  </div>
+</div>
+
+<script>
+const FB_BASE = "https://SEU-NOVO-PROJETO-default-rtdb.firebaseio.com";
+const STATUS = ['pendente','confirmado','enviado','entregue','cancelado'];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const dt = (ts) => ts ? new Date(ts).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+const fbOk = () => !FB_BASE.includes('SEU-NOVO-PROJETO');
+let pedidos = {};
+let filtro = 'todos';
+
+if (!fbOk()) { $('fbWarn').style.display = 'block'; $('lista').textContent = 'Aguardando configuração do Firebase.'; }
+const aviso = (t) => $('feedback').textContent = t;
+
+async function fb(path, method = 'GET', body = null) {
+  if (!fbOk()) throw new Error('Configure FB_BASE no código.');
+  const r = await fetch(FB_BASE + path, {
+    method,
+    ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {})
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `Erro HTTP ${r.status}`);
+  return d;
+}
+
+async function carregar() {
+  if (!fbOk()) return;
+  try {
+    pedidos = (await fb('/pedidos.json')) || {};
+    render();
+  } catch (e) { aviso('Erro ao carregar: ' + e.message); }
+}
+
+function fmtItens(itens) {
+  return (Array.isArray(itens) ? itens : []).map(i => `${Number(i.qtd || 1)}x ${i.nome || 'Item'}${i.variacao ? ` (${i.variacao})` : ''} — ${brl((i.preco || 0) * (i.qtd || 1))}`).join('\n');
+}
+
+function render() {
+  const arr = Object.entries(pedidos).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
+  let pend = 0, and = 0, fat = 0;
+  for (const p of arr) {
+    if (p.status === 'pendente') pend++;
+    if (p.status === 'confirmado' || p.status === 'enviado') and++;
+    if (['confirmado','enviado','entregue'].includes(p.status)) fat += Number(p.total || 0);
+  }
+  $('stTot').textContent = arr.length;
+  $('stPend').textContent = pend;
+  $('stAnd').textContent = and;
+  $('stFat').textContent = brl(fat);
+
+  const busca = $('inpBusca').value.trim().toLowerCase();
+  const fil = arr.filter((p) => {
+    if (filtro !== 'todos' && p.status !== filtro) return false;
+    if (!busca) return true;
+    const itensTxt = (Array.isArray(p.itens) ? p.itens : []).map(i => `${i.nome || ''} ${i.variacao || ''}`).join(' ');
+    return `${p.codigo || ''} ${p.cliente || ''} ${p.whatsapp || ''} ${p.cep || ''} ${p.endereco || ''} ${itensTxt}`.toLowerCase().includes(busca);
+  });
+
+  if (!fil.length) { $('lista').innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:.86rem;padding:12px">Nenhum pedido encontrado.</div>'; return; }
+  $('lista').innerHTML = fil.map((p) => {
+    const st = STATUS.includes(p.status) ? p.status : 'pendente';
+    const wppDigits = String(p.whatsapp || '').replace(/\D/g, '');
+    const itensHtml = (Array.isArray(p.itens) ? p.itens : []).map(i => `${Number(i.qtd || 1)}x ${esc(i.nome || 'Item')}${i.variacao ? ` (${esc(i.variacao)})` : ''} — ${brl((i.preco || 0) * (i.qtd || 1))}`).join('<br>') || 'Sem itens detalhados';
+    const opts = STATUS.map(s => `<option value="${s}" ${s === st ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('');
+    return `<div class="order" data-id="${esc(p.id)}">
+      <div class="o-head">
+        <div>
+          <div class="o-code">${esc(p.codigo || p.id.slice(-6))} • ${esc(p.cliente || 'Cliente')}</div>
+          <div class="o-meta">${esc(dt(p.criadoEm))}${wppDigits ? ` • ${esc(wppDigits)}` : ''}${p.pagamento ? ` • ${esc(p.pagamento)}` : ''}</div>
+        </div>
+        <span class="badge st-${st}">${st}</span>
+      </div>
+      <div class="o-box">${itensHtml}</div>
+      ${(p.cep || p.endereco) ? `<div class="o-box"><b>Entrega:</b> ${esc([p.endereco, p.cep && `CEP ${p.cep}`].filter(Boolean).join(' • '))}</div>` : ''}
+      ${p.obs ? `<div class="o-box"><b>Obs.:</b> ${esc(p.obs)}</div>` : ''}
+      <div class="row between">
+        <span class="o-total">${brl(p.total)}</span>
+        <div class="row" style="gap:6px">
+          <select data-act="status" style="width:auto;padding:6px 8px;font-size:.78rem">${opts}</select>
+          <button class="btn-dark btn-sm" data-act="copy">Copiar</button>
+          ${wppDigits ? `<button class="btn-green btn-sm" data-act="wpp">WhatsApp</button>` : ''}
+          <button class="btn-red btn-sm" data-act="del">Excluir</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleManual() {
+  const open = $('cardManual').style.display !== 'none';
+  $('cardManual').style.display = open ? 'none' : 'flex';
+  if (!open && !$('mItens').children.length) addLinhaItem();
+}
+
+function addLinhaItem() {
+  const div = document.createElement('div');
+  div.className = 'item-row';
+  div.innerHTML = `<input class="iNome" placeholder="Produto / Variação"><input class="iQtd" type="number" min="1" value="1" placeholder="Qtd"><input class="iPreco" type="number" min="0" step="0.01" placeholder="Preço unit."><button class="btn-red btn-sm" type="button">X</button>`;
+  div.querySelector('button').onclick = () => { div.remove(); calcManual(); };
+  div.querySelectorAll('input').forEach(inp => inp.oninput = calcManual);
+  $('mItens').appendChild(div);
+  calcManual();
+}
+
+function lerItensManual() {
+  return [...$('mItens').children].map(row => ({
+    nome: row.querySelector('.iNome').value.trim(),
+    qtd: parseInt(row.querySelector('.iQtd').value, 10) || 0,
+    preco: parseFloat(row.querySelector('.iPreco').value) || 0
+  })).filter(i => i.nome && i.qtd > 0);
+}
+
+function calcManual() {
+  const tot = lerItensManual().reduce((s, i) => s + i.qtd * i.preco, 0);
+  $('mTotal').textContent = 'Total: ' + brl(tot);
+  return tot;
+}
+
+async function salvarManual() {
+  const cliente = $('mCli').value.trim();
+  const itens = lerItensManual();
+  if (!cliente) return aviso('Informe o nome do cliente.');
+  if (!itens.length) return aviso('Adicione pelo menos 1 item válido.');
+  const payload = {
+    codigo: 'PED-' + String(Date.now()).slice(-5),
+    cliente,
+    whatsapp: $('mWpp').value.replace(/\D/g, ''),
+    pagamento: $('mPag').value,
+    cep: $('mCep').value.replace(/\D/g, ''),
+    endereco: $('mEnd').value.trim(),
+    obs: $('mObs').value.trim(),
+    itens,
+    total: calcManual(),
+    status: 'pendente',
+    criadoEm: Date.now(),
+    atualizadoEm: Date.now()
+  };
+  try {
+    await fb('/pedidos.json', 'POST', payload);
+    ['mCli','mWpp','mCep','mEnd','mObs'].forEach(id => $(id).value = '');
+    $('mItens').innerHTML = '';
+    $('cardManual').style.display = 'none';
+    aviso('Pedido salvo!');
+    carregar();
+  } catch (e) { aviso('Erro: ' + e.message); }
+}
+
+$('lista').addEventListener('change', async (ev) => {
+  const sel = ev.target.closest('select[data-act="status"]');
+  if (!sel) return;
+  const id = sel.closest('.order')?.dataset.id;
+  if (!id || !pedidos[id]) return;
+  try {
+    await fb(`/pedidos/${encodeURIComponent(id)}.json`, 'PATCH', { status: sel.value, atualizadoEm: Date.now() });
+    pedidos[id].status = sel.value;
+    render();
+    aviso('Status atualizado!');
+  } catch (e) { aviso('Erro: ' + e.message); }
+});
+
+$('lista').addEventListener('click', async (ev) => {
+  const btn = ev.target.closest('button[data-act]');
+  if (!btn) return;
+  const id = btn.closest('.order')?.dataset.id;
+  const p = pedidos[id];
+  if (!id || !p) return;
+  const act = btn.dataset.act;
+  if (act === 'copy') {
+    const txt = `Pedido: ${p.codigo || id}\nCliente: ${p.cliente || ''}\nWhatsApp: ${p.whatsapp || ''}\nStatus: ${p.status || 'pendente'}\nPagamento: ${p.pagamento || ''}\nCEP: ${p.cep || ''}\nEndereço: ${p.endereco || ''}\nItens:\n${fmtItens(p.itens)}\nTotal: ${brl(p.total)}${p.obs ? `\nObs: ${p.obs}` : ''}`;
+    navigator.clipboard.writeText(txt).then(() => aviso('Dados do pedido copiados!')).catch(() => aviso('Não foi possível copiar automaticamente.'));
+  } else if (act === 'wpp') {
+    const d = String(p.whatsapp || '').replace(/\D/g, '');
+    if (d) window.open(`https://wa.me/${d}`, '_blank', 'noopener');
+  } else if (act === 'del') {
+    if (!confirm(`Excluir o pedido ${p.codigo || id}?`)) return;
+    try {
+      await fb(`/pedidos/${encodeURIComponent(id)}.json`, 'DELETE');
+      delete pedidos[id];
+      render();
+      aviso('Pedido excluído.');
+    } catch (e) { aviso('Erro: ' + e.message); }
+  }
+});
+
+function csvCell(v) {
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return `"${s.replace(/"/g, '""')}"`;
+}
+
+function exportarCsv() {
+  const arr = Object.entries(pedidos).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
+  if (!arr.length) return aviso('Nenhum pedido para exportar.');
+  const head = ['Codigo','Data','Status','Cliente','WhatsApp','Pagamento','CEP','Endereco','Itens','Total','Obs'];
+  const rows = arr.map(p => [p.codigo || p.id, dt(p.criadoEm), p.status, p.cliente, p.whatsapp, p.pagamento, p.cep, p.endereco, fmtItens(p.itens).replace(/\n/g, ' | '), Number(p.total || 0).toFixed(2), p.obs || ''].map(csvCell).join(','));
+  const blob = new Blob(['\uFEFF' + [head.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `pedidos-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+$('filtros').addEventListener('click', (ev) => {
+  const p = ev.target.closest('button[data-f]');
+  if (!p) return;
+  filtro = p.dataset.f;
+  document.querySelectorAll('#filtros .pill').forEach(x => x.classList.toggle('active', x === p));
+  render();
+});
+
+$('inpBusca').addEventListener('input', render);
+carregar();
+setInterval(carregar, 8000);
+</script>
+</body>
+</html>
