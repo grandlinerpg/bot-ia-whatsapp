@@ -60,13 +60,11 @@ async function iniciarBot() {
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
     if (type !== 'notify') return;
     for (const m of messages) {
-      if (!m.message) continue;
+      if (!m.message || m.key.fromMe || m.key.remoteJid === 'status@broadcast') continue;
       const texto = (m.message.conversation || m.message.extendedTextMessage?.text || '').trim();
-      if (!texto.toLowerCase().startsWith('!bot ')) continue;
-      const pergunta = texto.slice(5).trim();
-      if (!pergunta) continue;
+      if (!texto) continue;
       try {
-        const resposta = await perguntarIA(pergunta);
+        const resposta = await perguntarIA(texto);
         await sock.sendMessage(m.key.remoteJid, { text: resposta }, { quoted: m });
       } catch (err) {
         console.error(err);
