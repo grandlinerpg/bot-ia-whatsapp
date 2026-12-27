@@ -6,7 +6,7 @@ const { perguntarIA } = require('./ai');
 const NUMERO = '5511918448331';
 const APP_URL = 'https://bot-ia-whatsapp-swmr.onrender.com';
 const PORT = process.env.PORT || 3000;
-
+ 
 const app = express();
 let codigoAtual = null;
 let conectado = false;
