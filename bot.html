@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Painel do Bot — Loja IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top,#1a1f2c,#0b0d13);color:#e8eaf0;min-height:100vh;padding:18px;display:flex;justify-content:center}
+.wrap{width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:'Cinzel',serif;color:#f6d365;text-align:center;font-size:1.5rem;letter-spacing:1px}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nav a{text-align:center;text-decoration:none;padding:9px 8px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;font-size:.84rem;font-weight:600}
+.nav a.active{background:linear-gradient(135deg,rgba(246,211,101,0.22),rgba(253,160,133,0.18));border-color:#f6d365;color:#f6d365}
+.card{background:rgba(255,255,255,0.05);border:1px solid rgba(246,211,101,0.22);border-radius:14px;padding:16px;backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;align-items:center}
+.between{justify-content:space-between}
+label{font-size:.76rem;color:#aab2c5;text-transform:uppercase;letter-spacing:.5px}
+input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.35);color:#fff;font-size:.93rem;outline:none}
+input:focus{border-color:#f6d365}
+button{padding:10px 14px;border-radius:8px;border:none;font-weight:600;cursor:pointer;font-size:.88rem;transition:.15s;white-space:nowrap}
+button:active{transform:scale(.98)}
+.btn-gold{background:linear-gradient(135deg,#f6d365,#fda085);color:#111}
+.btn-blue{background:#2563eb;color:#fff}
+.btn-red{background:#dc2626;color:#fff}
+.btn-dark{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.15)}
+.badge{padding:5px 10px;border-radius:20px;font-size:.76rem;font-weight:700;text-transform:uppercase}
+.st-open{background:rgba(34,197,94,0.2);color:#4ade80;border:1px solid #22c55e}
+.st-wait{background:rgba(246,211,101,0.2);color:#f6d365;border:1px solid #f6d365}
+.st-off{background:rgba(239,68,68,0.2);color:#f87171;border:1px solid #ef4444}
+.code-box{background:rgba(0,0,0,0.5);border:1px dashed #f6d365;border-radius:10px;padding:16px;text-align:center}
+.code-val{font-family:monospace;font-size:1.9rem;letter-spacing:4px;color:#f6d365;font-weight:700;margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.logs{background:#07090d;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px;font-family:monospace;font-size:.76rem;color:#94a3b8;max-height:170px;overflow-y:auto;line-height:1.45;word-break:break-word}
+.msg{font-size:.82rem;text-align:center;min-height:18px;color:#f6d365}
+.warn{background:rgba(234,179,8,0.14);border:1px solid rgba(234,179,8,0.45);color:#fde047;border-radius:10px;padding:10px 12px;font-size:.82rem;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Painel do Bot</h1>
+  <nav class="nav">
+    <a href="bot.html" class="active">Bot</a>
+    <a href="estoque.html">Estoque</a>
+    <a href="pedidos.html">Pedidos</a>
+  </nav>
+  <div class="warn" id="fbWarn">Configure <b>FB_BASE</b> no topo do script com a URL do seu novo Firebase Realtime Database.</div>
+
+  <div class="card">
+    <div class="row between">
+      <span style="font-weight:600">Status da Conexão</span>
+      <span id="statusBadge" class="badge st-off">Desconectado</span>
+    </div>
+    <div class="code-box" id="codeArea" style="display:none">
+      <div style="font-size:.78rem;color:#aab2c5">CÓDIGO DE PAREAMENTO</div>
+      <div class="code-val" id="pairingCode">---- ----</div>
+      <button class="btn-gold" onclick="copiarCodigo()">Copiar Código</button>
+    </div>
+    <div class="msg" id="feedback"></div>
+  </div>
+
+  <div class="card">
+    <label>Número do Bot (DDI + DDD + Número)</label>
+    <div class="row">
+      <input id="inpNumero" placeholder="5511918448331" value="5511918448331" inputmode="numeric">
+      <button class="btn-gold" onclick="salvarNumero()">Salvar</button>
+    </div>
+    <div class="grid" style="margin-top:4px">
+      <button class="btn-blue" onclick="acao('parear')">Nova Conexão</button>
+      <button class="btn-dark" onclick="acao('reconectar')">Reconectar Bot</button>
+    </div>
+    <button class="btn-red" onclick="limparConexao()">Limpar Sessão (Deslogar e Resetar)</button>
+  </div>
+
+  <div class="card">
+    <label>Configuração de Acesso</label>
+    <input id="inpUrl" placeholder="https://bot-ia-whatsapp-swmr.onrender.com">
+    <div class="row">
+      <input id="inpSenha" type="password" placeholder="Senha Admin">
+      <button class="btn-dark" onclick="salvarConfig()">Conectar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row between">
+      <label>Logs Recentes da Conexão</label>
+      <button class="btn-dark" style="padding:4px 8px;font-size:.75rem" onclick="atualizarStatus()">Atualizar</button>
+    </div>
+    <div class="logs" id="logsBox">Aguardando conexão com a Render...</div>
+  </div>
+</div>
+
+<script>
+const FB_BASE = "https://SEU-NOVO-PROJETO-default-rtdb.firebaseio.com";
+const FB_ACESSO = `${FB_BASE}/bot_config/acesso.json`;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fbOk = () => !FB_BASE.includes('SEU-NOVO-PROJETO');
+let botUrl = localStorage.getItem('loja_bot_url') || 'https://bot-ia-whatsapp-swmr.onrender.com';
+let botPass = localStorage.getItem('loja_bot_pass') || '';
+
+$('inpUrl').value = botUrl;
+$('inpSenha').value = botPass;
+if (!fbOk()) $('fbWarn').style.display = 'block';
+
+function aviso(txt) { $('feedback').textContent = txt; }
+
+async function carregarConfigFirebase() {
+  if (!fbOk()) return;
+  try {
+    const res = await fetch(FB_ACESSO);
+    const d = await res.json();
+    if (d && d.url) {
+      botUrl = String(d.url).trim().replace(/\/+$/, '');
+      localStorage.setItem('loja_bot_url', botUrl);
+      if (document.activeElement !== $('inpUrl')) $('inpUrl').value = botUrl;
+    }
+    if (d && d.pass) {
+      botPass = String(d.pass).trim();
+      localStorage.setItem('loja_bot_pass', botPass);
+      if (document.activeElement !== $('inpSenha')) $('inpSenha').value = botPass;
+    }
+  } catch (_) {}
+}
+
+async function salvarConfig() {
+  botUrl = $('inpUrl').value.trim().replace(/\/+$/, '');
+  botPass = $('inpSenha').value.trim();
+  localStorage.setItem('loja_bot_url', botUrl);
+  localStorage.setItem('loja_bot_pass', botPass);
+  if (!fbOk()) { aviso('Salvo localmente! Configure FB_BASE para sincronizar.'); return atualizarStatus(); }
+  aviso('Salvando configuração...');
+  try {
+    const r = await fetch(FB_ACESSO, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: botUrl, pass: botPass })
+    });
+    if (!r.ok) throw new Error();
+    aviso('Configuração salva! Buscando status...');
+  } catch (_) {
+    aviso('Salvo localmente (erro ao gravar no Firebase).');
+  }
+  atualizarStatus();
+}
+
+async function api(path, method = 'GET', body = null) {
+  if (!botUrl || !botPass) throw new Error('Preencha a URL da Render e a Senha Admin.');
+  const res = await fetch(botUrl + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', 'x-admin-key': botPass },
+    ...(body ? { body: JSON.stringify(body) } : {})
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.erro || `Erro HTTP ${res.status}`);
+  return data;
+}
+
+async function atualizarStatus() {
+  try {
+    const d = await api('/api/bot/status');
+    const b = $('statusBadge');
+    if (d.status === 'open') { b.className = 'badge st-open'; b.textContent = 'Online'; }
+    else if (d.status === 'connecting' || d.status === 'pairing') { b.className = 'badge st-wait'; b.textContent = d.status === 'pairing' ? 'Carregando' : 'Conectando...'; }
+    else { b.className = 'badge st-off'; b.textContent = 'Desconectado'; }
+
+    if (d.numero && document.activeElement !== $('inpNumero')) $('inpNumero').value = d.numero;
+
+    if (d.pairingCode && d.status !== 'open') {
+      $('codeArea').style.display = 'block';
+      $('pairingCode').textContent = d.pairingCode;
+    } else {
+      $('codeArea').style.display = 'none';
+    }
+
+    $('logsBox').innerHTML = (d.logs || []).map(l => `<div>${esc(l)}</div>`).join('') || 'Sem logs ainda.';
+  } catch (e) {
+    $('statusBadge').className = 'badge st-off';
+    $('statusBadge').textContent = 'Sem resposta';
+    $('logsBox').textContent = e.message;
+  }
+}
+
+async function salvarNumero() {
+  const numero = $('inpNumero').value.replace(/\D/g, '');
+  if (numero.length < 10) return aviso('Digite um número válido com DDI e DDD.');
+  try {
+    aviso('Salvando número...');
+    const d = await api('/api/bot/numero', 'POST', { numero });
+    aviso(d.mensagem || 'Número salvo!');
+    atualizarStatus();
+  } catch (e) { aviso(e.message); }
+}
+
+async function acao(rota) {
+  try {
+    aviso('Enviando comando...');
+    const d = await api(`/api/bot/${rota}`, 'POST');
+    aviso(d.mensagem || 'Comando executado!');
+    setTimeout(atualizarStatus, 1500);
+  } catch (e) { aviso(e.message); }
+}
+
+async function limparConexao() {
+  if (!confirm('Isso vai desconectar o bot e apagar a sessão atual no Firebase. Continuar?')) return;
+  await acao('limpar');
+}
+
+function copiarCodigo() {
+  const c = $('pairingCode').textContent;
+  navigator.clipboard.writeText(c).then(() => aviso('Código copiado: ' + c)).catch(() => aviso('Copie manualmente: ' + c));
+}
+
+(async () => {
+  await carregarConfigFirebase();
+  atualizarStatus();
+  setInterval(atualizarStatus, 3500);
+})();
+</script>
+</body>
+</html>
