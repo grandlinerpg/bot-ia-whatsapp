@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Estoque — Loja IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top,#1a1f2c,#0b0d13);color:#e8eaf0;min-height:100vh;padding:18px;display:flex;justify-content:center}
+.wrap{width:100%;max-width:740px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:'Cinzel',serif;color:#f6d365;text-align:center;font-size:1.5rem;letter-spacing:1px}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nav a{text-align:center;text-decoration:none;padding:9px 8px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;font-size:.84rem;font-weight:600}
+.nav a.active{background:linear-gradient(135deg,rgba(246,211,101,0.22),rgba(253,160,133,0.18));border-color:#f6d365;color:#f6d365}
+.card{background:rgba(255,255,255,0.05);border:1px solid rgba(246,211,101,0.22);border-radius:14px;padding:15px;backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:rgba(0,0,0,0.32);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.25rem;color:#f6d365}
+.stat span{font-size:.72rem;color:#94a3b8;text-transform:uppercase}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+label{font-size:.74rem;color:#aab2c5;text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:4px}
+input,textarea{width:100%;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.35);color:#fff;font-size:.9rem;outline:none;font-family:inherit}
+input:focus,textarea:focus{border-color:#f6d365}
+button{padding:9px 13px;border-radius:8px;border:none;font-weight:600;cursor:pointer;font-size:.84rem;transition:.15s}
+button:active{transform:scale(.98)}
+.btn-gold{background:linear-gradient(135deg,#f6d365,#fda085);color:#111}
+.btn-dark{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.15)}
+.btn-red{background:#dc2626;color:#fff}
+.btn-sm{padding:6px 10px;font-size:.78rem}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;padding:6px 11px;border-radius:20px;font-size:.78rem}
+.pill.active{border-color:#f6d365;color:#f6d365;background:rgba(246,211,101,0.14)}
+.item{background:rgba(0,0,0,0.32);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.item-title{font-weight:700;font-size:.98rem;color:#fff}
+.item-meta{font-size:.78rem;color:#94a3b8;margin-top:2px}
+.item-obs{font-size:.8rem;color:#cbd5e1;background:rgba(255,255,255,0.04);border-radius:6px;padding:6px 8px}
+.badge{padding:3px 9px;border-radius:20px;font-size:.7rem;font-weight:700;text-transform:uppercase;white-space:nowrap}
+.b-ok{background:rgba(34,197,94,0.18);color:#4ade80;border:1px solid #22c55e}
+.b-low{background:rgba(246,211,101,0.18);color:#f6d365;border:1px solid #f6d365}
+.b-out{background:rgba(239,68,68,0.18);color:#f87171;border:1px solid #ef4444}
+.b-off{background:rgba(148,163,184,0.16);color:#cbd5e1;border:1px solid #64748b}
+.qtd-ctrl{display:flex;align-items:center;gap:6px}
+.qtd-val{min-width:34px;text-align:center;font-weight:700;font-size:1rem;color:#f6d365}
+.msg{font-size:.82rem;text-align:center;min-height:18px;color:#f6d365}
+.warn{background:rgba(234,179,8,0.14);border:1px solid rgba(234,179,8,0.45);color:#fde047;border-radius:10px;padding:10px 12px;font-size:.82rem;display:none}
+.chk{display:flex;align-items:center;gap:6px;font-size:.84rem;color:#cbd5e1;cursor:pointer}
+.chk input{width:auto}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.grid3,.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Estoque da Loja</h1>
+  <nav class="nav">
+    <a href="bot.html">Bot</a>
+    <a href="estoque.html" class="active">Estoque</a>
+    <a href="pedidos.html">Pedidos</a>
+  </nav>
+  <div class="warn" id="fbWarn">Configure <b>FB_BASE</b> no topo do script com a URL do seu novo Firebase Realtime Database.</div>
+
+  <div class="stats">
+    <div class="stat"><b id="stItens">0</b><span>Produtos</span></div>
+    <div class="stat"><b id="stUnid">0</b><span>Unidades</span></div>
+    <div class="stat"><b id="stBaixo">0</b><span>Est. Baixo</span></div>
+    <div class="stat"><b id="stEsg">0</b><span>Esgotados</span></div>
+  </div>
+
+  <div class="card">
+    <div class="row between">
+      <b style="color:#f6d365;font-size:.92rem" id="formTitle">Adicionar Produto</b>
+      <button class="btn-dark btn-sm" id="btnCancel" style="display:none" onclick="limparForm()">Cancelar edição</button>
+    </div>
+    <div class="grid2">
+      <div><label>Nome do produto</label><input id="fNome" placeholder="Ex: Camiseta Preta"></div>
+      <div><label>Variação (tam/cor/kit)</label><input id="fVar" placeholder="Ex: M / Kit 2"></div>
+    </div>
+    <div class="grid3">
+      <div><label>Preço (R$)</label><input id="fPreco" type="number" step="0.01" min="0" placeholder="79.90"></div>
+      <div><label>Quantidade</label><input id="fQtd" type="number" step="1" min="0" placeholder="10"></div>
+      <div><label>Alerta mín.</label><input id="fMin" type="number" step="1" min="0" value="3"></div>
+    </div>
+    <div class="grid2">
+      <div><label>SKU / Código (opcional)</label><input id="fSku" placeholder="Ex: CAM-PT-M"></div>
+      <div><label>Descrição p/ IA (opcional)</label><input id="fObs" placeholder="Ex: Algodão 100%, pronta entrega"></div>
+    </div>
+    <div class="row between">
+      <label class="chk" style="margin:0;text-transform:none"><input type="checkbox" id="fAtivo" checked>Ativo (disponível para venda)</label>
+      <button class="btn-gold" onclick="salvarProduto()">Salvar Produto</button>
+    </div>
+    <div class="msg" id="feedback"></div>
+  </div>
+
+  <div class="card">
+    <div class="row between">
+      <input id="inpBusca" placeholder="Buscar produto, variação ou SKU..." style="flex:1;min-width:180px">
+      <button class="btn-dark btn-sm" onclick="carregar()">Atualizar</button>
+    </div>
+    <div class="pills" id="filtros">
+      <button class="pill active" data-f="todos">Todos</button>
+      <button class="pill" data-f="ok">Disponíveis</button>
+      <button class="pill" data-f="baixo">Baixo</button>
+      <button class="pill" data-f="esgotado">Esgotados</button>
+      <button class="pill" data-f="pausado">Pausados</button>
+    </div>
+    <div id="lista" style="display:flex;flex-direction:column;gap:8px">Carregando...</div>
+  </div>
+</div>
+
+<script>
+const FB_BASE = "https://SEU-NOVO-PROJETO-default-rtdb.firebaseio.com";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const fbOk = () => !FB_BASE.includes('SEU-NOVO-PROJETO');
+let itens = {};
+let editId = null;
+let filtro = 'todos';
+
+if (!fbOk()) { $('fbWarn').style.display = 'block'; $('lista').textContent = 'Aguardando configuração do Firebase.'; }
+const aviso = (t) => $('feedback').textContent = t;
+
+async function fb(path, method = 'GET', body = null) {
+  if (!fbOk()) throw new Error('Configure FB_BASE no código.');
+  const r = await fetch(FB_BASE + path, {
+    method,
+    ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {})
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `Erro HTTP ${r.status}`);
+  return d;
+}
+
+async function carregar() {
+  if (!fbOk()) return;
+  try {
+    itens = (await fb('/estoque.json')) || {};
+    render();
+  } catch (e) { aviso('Erro ao carregar: ' + e.message); }
+}
+
+function statusOf(it) {
+  const q = Number(it.qtd || 0), m = Number(it.min ?? 3);
+  if (it.ativo === false) return { k: 'pausado', cls: 'b-off', txt: 'Pausado' };
+  if (q <= 0) return { k: 'esgotado', cls: 'b-out', txt: 'Esgotado' };
+  if (q <= m) return { k: 'baixo', cls: 'b-low', txt: 'Baixo' };
+  return { k: 'ok', cls: 'b-ok', txt: 'Disponível' };
+}
+
+function render() {
+  const arr = Object.entries(itens).map(([id, v]) => ({ id, ...v })).sort((a, b) => `${a.nome} ${a.variacao || ''}`.localeCompare(`${b.nome} ${b.variacao || ''}`, 'pt-BR'));
+  let unid = 0, baixo = 0, esg = 0;
+  for (const it of arr) {
+    const q = Number(it.qtd || 0), st = statusOf(it).k;
+    if (it.ativo !== false) unid += q;
+    if (st === 'baixo') baixo++;
+    if (st === 'esgotado') esg++;
+  }
+  $('stItens').textContent = arr.length;
+  $('stUnid').textContent = unid;
+  $('stBaixo').textContent = baixo;
+  $('stEsg').textContent = esg;
+
+  const busca = $('inpBusca').value.trim().toLowerCase();
+  const fil = arr.filter((it) => {
+    const st = statusOf(it).k;
+    if (filtro === 'ok' && (st !== 'ok' && st !== 'baixo')) return false;
+    if (filtro !== 'todos' && filtro !== 'ok' && st !== filtro) return false;
+    if (!busca) return true;
+    return `${it.nome || ''} ${it.variacao || ''} ${it.sku || ''} ${it.obs || ''}`.toLowerCase().includes(busca);
+  });
+
+  if (!fil.length) { $('lista').innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:.86rem;padding:12px">Nenhum produto encontrado.</div>'; return; }
+  $('lista').innerHTML = fil.map((it) => {
+    const st = statusOf(it);
+    const meta = [it.variacao && `Var.: ${it.variacao}`, it.sku && `SKU: ${it.sku}`, brl(it.preco), `Mín: ${it.min ?? 3}`].filter(Boolean).join(' • ');
+    return `<div class="item" data-id="${esc(it.id)}">
+      <div class="item-head">
+        <div>
+          <div class="item-title">${esc(it.nome)}</div>
+          <div class="item-meta">${esc(meta)}</div>
+        </div>
+        <span class="badge ${st.cls}">${st.txt}</span>
+      </div>
+      ${it.obs ? `<div class="item-obs">${esc(it.obs)}</div>` : ''}
+      <div class="row between">
+        <div class="qtd-ctrl">
+          <button class="btn-dark btn-sm" data-act="dec">-1</button>
+          <span class="qtd-val">${Number(it.qtd || 0)}</span>
+          <button class="btn-dark btn-sm" data-act="inc">+1</button>
+        </div>
+        <div class="row" style="gap:6px">
+          <button class="btn-dark btn-sm" data-act="edit">Editar</button>
+          <button class="btn-dark btn-sm" data-act="toggle">${it.ativo === false ? 'Ativar' : 'Pausar'}</button>
+          <button class="btn-red btn-sm" data-act="del">Excluir</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function salvarProduto() {
+  const nome = $('fNome').value.trim();
+  const preco = parseFloat($('fPreco').value);
+  const qtd = parseInt($('fQtd').value, 10);
+  const min = parseInt($('fMin').value, 10);
+  if (!nome) return aviso('Informe o nome do produto.');
+  if (Number.isNaN(preco) || preco < 0) return aviso('Informe um preço válido.');
+  if (Number.isNaN(qtd) || qtd < 0) return aviso('Informe uma quantidade válida.');
+  const payload = {
+    nome,
+    variacao: $('fVar').value.trim(),
+    sku: $('fSku').value.trim(),
+    preco,
+    qtd,
+    min: Number.isNaN(min) || min < 0 ? 3 : min,
+    obs: $('fObs').value.trim(),
+    ativo: $('fAtivo').checked,
+    atualizadoEm: Date.now()
+  };
+  try {
+    aviso('Salvando...');
+    if (editId) await fb(`/estoque/${encodeURIComponent(editId)}.json`, 'PATCH', payload);
+    else await fb('/estoque.json', 'POST', payload);
+    limparForm();
+    aviso('Produto salvo!');
+    carregar();
+  } catch (e) { aviso('Erro: ' + e.message); }
+}
+
+function limparForm() {
+  editId = null;
+  $('formTitle').textContent = 'Adicionar Produto';
+  $('btnCancel').style.display = 'none';
+  ['fNome','fVar','fPreco','fQtd','fSku','fObs'].forEach(id => $(id).value = '');
+  $('fMin').value = 3;
+  $('fAtivo').checked = true;
+}
+
+$('lista').addEventListener('click', async (ev) => {
+  const btn = ev.target.closest('button[data-act]');
+  if (!btn) return;
+  const id = btn.closest('.item')?.dataset.id;
+  const it = itens[id];
+  if (!id || !it) return;
+  const act = btn.dataset.act;
+  try {
+    if (act === 'dec' || act === 'inc') {
+      const nova = Math.max(0, Number(it.qtd || 0) + (act === 'inc' ? 1 : -1));
+      await fb(`/estoque/${encodeURIComponent(id)}.json`, 'PATCH', { qtd: nova, atualizadoEm: Date.now() });
+      it.qtd = nova;
+      render();
+    } else if (act === 'toggle') {
+      const ativo = it.ativo === false;
+      await fb(`/estoque/${encodeURIComponent(id)}.json`, 'PATCH', { ativo, atualizadoEm: Date.now() });
+      it.ativo = ativo;
+      render();
+    } else if (act === 'edit') {
+      editId = id;
+      $('formTitle').textContent = 'Editar Produto';
+      $('btnCancel').style.display = 'inline-block';
+      $('fNome').value = it.nome || '';
+      $('fVar').value = it.variacao || '';
+      $('fSku').value = it.sku || '';
+      $('fPreco').value = it.preco ?? '';
+      $('fQtd').value = it.qtd ?? 0;
+      $('fMin').value = it.min ?? 3;
+      $('fObs').value = it.obs || '';
+      $('fAtivo').checked = it.ativo !== false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (act === 'del') {
+      if (!confirm(`Excluir "${it.nome}" do estoque?`)) return;
+      await fb(`/estoque/${encodeURIComponent(id)}.json`, 'DELETE');
+      delete itens[id];
+      render();
+      aviso('Produto excluído.');
+    }
+  } catch (e) { aviso('Erro: ' + e.message); }
+});
+
+$('filtros').addEventListener('click', (ev) => {
+  const p = ev.target.closest('button[data-f]');
+  if (!p) return;
+  filtro = p.dataset.f;
+  document.querySelectorAll('#filtros .pill').forEach(x => x.classList.toggle('active', x === p));
+  render();
+});
+
+$('inpBusca').addEventListener('input', render);
+carregar();
+setInterval(carregar, 8000);
+</script>
+</body>
+</html>
