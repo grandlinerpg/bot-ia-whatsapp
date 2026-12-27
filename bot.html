@@ -10,6 +10,9 @@
 body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top,#1a1f2c,#0b0d13);color:#e8eaf0;min-height:100vh;padding:20px;display:flex;justify-content:center}
 .wrap{width:100%;max-width:540px;display:flex;flex-direction:column;gap:14px}
 h1{font-family:'Cinzel',serif;color:#f6d365;text-align:center;font-size:1.5rem;letter-spacing:1px}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nav a{text-align:center;text-decoration:none;padding:9px 8px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;font-size:.84rem;font-weight:600}
+.nav a.active{background:linear-gradient(135deg,rgba(246,211,101,0.22),rgba(253,160,133,0.18));border-color:#f6d365;color:#f6d365}
 .card{background:rgba(255,255,255,0.05);border:1px solid rgba(246,211,101,0.22);border-radius:14px;padding:16px;backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:10px}
 .row{display:flex;gap:8px;align-items:center}
 .between{justify-content:space-between}
@@ -36,6 +39,11 @@ button:active{transform:scale(.98)}
 <body>
 <div class="wrap">
   <h1>Painel do Bot — Loja</h1>
+  <nav class="nav">
+    <a href="bot.html" class="active">Bot</a>
+    <a href="estoque.html">Estoque</a>
+    <a href="pedidos.html">Pedidos</a>
+  </nav>
 
   <div class="card">
     <div class="row between">
