@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Financeiro — Loja IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top,#1a1f2c,#0b0d13);color:#e8eaf0;min-height:100vh;padding:18px;display:flex;justify-content:center}
+.wrap{width:100%;max-width:780px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:'Cinzel',serif;color:#f6d365;text-align:center;font-size:1.5rem;letter-spacing:1px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nav a{text-align:center;text-decoration:none;padding:9px 8px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;font-size:.84rem;font-weight:600}
+.nav a.active{background:linear-gradient(135deg,rgba(246,211,101,0.22),rgba(253,160,133,0.18));border-color:#f6d365;color:#f6d365}
+.card{background:rgba(255,255,255,0.05);border:1px solid rgba(246,211,101,0.22);border-radius:14px;padding:15px;backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:rgba(0,0,0,0.32);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.1rem;color:#f6d365}
+.stat span{font-size:.7rem;color:#94a3b8;text-transform:uppercase}
+.c-green{color:#4ade80 !important}
+.c-red{color:#f87171 !important}
+.c-blue{color:#60a5fa !important}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+label{font-size:.74rem;color:#aab2c5;text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:4px}
+input,select{width:100%;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.45);color:#fff;font-size:.88rem;outline:none;font-family:inherit}
+input:focus,select:focus{border-color:#f6d365}
+button{padding:9px 13px;border-radius:8px;border:none;font-weight:600;cursor:pointer;font-size:.84rem;transition:.15s}
+button:active{transform:scale(.98)}
+.btn-gold{background:linear-gradient(135deg,#f6d365,#fda085);color:#111}
+.btn-dark{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.15)}
+.btn-red{background:#dc2626;color:#fff}
+.btn-sm{padding:6px 10px;font-size:.78rem}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;padding:6px 11px;border-radius:20px;font-size:.76rem}
+.pill.active{border-color:#f6d365;color:#f6d365;background:rgba(246,211,101,0.14)}
+.mov{background:rgba(0,0,0,0.34);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mov-title{font-weight:600;font-size:.9rem;color:#fff}
+.mov-meta{font-size:.75rem;color:#94a3b8;margin-top:2px}
+.badge{padding:3px 8px;border-radius:20px;font-size:.68rem;font-weight:700;text-transform:uppercase}
+.b-in{background:rgba(34,197,94,0.18);color:#4ade80;border:1px solid #22c55e}
+.b-out{background:rgba(239,68,68,0.18);color:#f87171;border:1px solid #ef4444}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.08);text-align:left}
+th{color:#94a3b8;font-size:.72rem;text-transform:uppercase}
+td.num,th.num{text-align:right}
+.msg{font-size:.82rem;text-align:center;min-height:18px;color:#f6d365}
+@media(max-width:580px){.stats{grid-template-columns:1fr 1fr}.grid2,.grid3{grid-template-columns:1fr}}
+@media(max-width:520px){.nav{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Financeiro da Loja</h1>
+  <nav class="nav">
+    <a href="bot.html">Bot</a>
+    <a href="estoque.html">Estoque</a>
+    <a href="pedidos.html">Pedidos</a>
+    <a href="financeiro.html" class="active">Financeiro</a>
+  </nav>
+
+  <div class="stats">
+    <div class="stat"><b id="stFat" class="c-green">R$ 0,00</b><span>Faturamento</span></div>
+    <div class="stat"><b id="stGastos" class="c-red">R$ 0,00</b><span>Gastos / Saídas</span></div>
+    <div class="stat"><b id="stLucroVendas">R$ 0,00</b><span>Lucro das Vendas</span></div>
+    <div class="stat"><b id="stCaixa" class="c-blue">R$ 0,00</b><span>Saldo em Caixa</span></div>
+  </div>
+
+  <div class="row between">
+    <button class="btn-gold btn-sm" onclick="toggleLanc()">+ Lançar Gasto / Entrada</button>
+    <div class="row" style="gap:6px">
+      <button class="btn-dark btn-sm" onclick="exportarCsv()">Exportar CSV</button>
+      <button class="btn-dark btn-sm" onclick="carregar()">Atualizar</button>
+    </div>
+  </div>
+  <div class="msg" id="feedback"></div>
+
+  <div class="card" id="cardLanc" style="display:none">
+    <b style="color:#f6d365;font-size:.92rem">Novo Lançamento Manual</b>
+    <div class="grid3">
+      <div><label>Tipo</label>
+        <select id="lTipo"><option value="saida">Saída (Gasto)</option><option value="entrada">Entrada Extra</option></select>
+      </div>
+      <div><label>Categoria</label>
+        <select id="lCat">
+          <option>Compra de Estoque</option>
+          <option>Entrega / Combustível</option>
+          <option>Embalagem</option>
+          <option>Anúncios / Marketing</option>
+          <option>Outros Gastos</option>
+          <option>Entrada Extra</option>
+        </select>
+      </div>
+      <div><label>Valor (R$)</label><input id="lValor" type="number" step="0.01" min="0" placeholder="0.00"></div>
+    </div>
+    <div class="grid2">
+      <div><label>Descrição</label><input id="lDesc" placeholder="Ex: Gasolina entregas, sacolas, etc."></div>
+      <div><label>Data (opcional)</label><input id="lData" type="date"></div>
+    </div>
+    <div class="row between">
+      <span></span>
+      <div class="row" style="gap:6px">
+        <button class="btn-dark btn-sm" onclick="toggleLanc()">Fechar</button>
+        <button class="btn-gold btn-sm" onclick="salvarLanc()">Salvar Lançamento</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="pills" id="periodos">
+      <button class="pill active" data-p="30d">Últimos 30 dias</button>
+      <button class="pill" data-p="hoje">Hoje</button>
+      <button class="pill" data-p="7d">7 dias</button>
+      <button class="pill" data-p="mes">Este mês</button>
+      <button class="pill" data-p="tudo">Tudo</button>
+    </div>
+    <div class="grid3">
+      <div><label>De</label><input id="dIni" type="date"></div>
+      <div><label>Até</label><input id="dFim" type="date"></div>
+      <div><label>Filtrar por item / texto</label><input id="inpBusca" placeholder="Ex: Camiseta, Pix..."></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <b style="color:#f6d365;font-size:.92rem">Desempenho por Item (Vendas Confirmadas/Entregues)</b>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Item</th><th class="num">Qtd</th><th class="num">Faturado</th><th class="num">Custo Est.</th><th class="num">Lucro</th></tr>
+        </thead>
+        <tbody id="tbItens"><tr><td colspan="5" style="text-align:center;color:#94a3b8">Carregando...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row between">
+      <b style="color:#f6d365;font-size:.92rem">Extrato de Entradas e Saídas</b>
+      <div class="pills" id="filtroTipo">
+        <button class="pill active" data-t="todos">Todos</button>
+        <button class="pill" data-t="entrada">Entradas</button>
+        <button class="pill" data-t="saida">Saídas</button>
+      </div>
+    </div>
+    <div id="listaMov" style="display:flex;flex-direction:column;gap:8px">Carregando...</div>
+  </div>
+</div>
+
+<script>
+const FB_BASE = "https://bot-ia-2961e-default-rtdb.firebaseio.com";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const dt = (ts) => ts ? new Date(ts).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+const norm = (s) => String(s || '').trim().toLowerCase();
+
+let pedidos = {}, estoque = {}, financeiro = {};
+let periodo = '30d', filtroTipo = 'todos';
+let ultimosMovs = [];
+
+const aviso = (t) => $('feedback').textContent = t;
+
+async function fb(path, method = 'GET', body = null) {
+  const r = await fetch(FB_BASE + path, {
+    method,
+    ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {})
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `Erro HTTP ${r.status}`);
+  return d;
+}
+
+async function carregar() {
+  try {
+    const [p, e, f] = await Promise.all([
+      fb('/pedidos.json'),
+      fb('/estoque.json'),
+      fb('/financeiro.json')
+    ]);
+    pedidos = p || {};
+    estoque = e || {};
+    financeiro = f || {};
+    render();
+  } catch (err) { aviso('Erro ao carregar: ' + err.message); }
+}
+
+function getRange() {
+  const iniVal = $('dIni').value, fimVal = $('dFim').value;
+  if (iniVal || fimVal) {
+    const start = iniVal ? new Date(iniVal + 'T00:00:00').getTime() : 0;
+    const end = fimVal ? new Date(fimVal + 'T23:59:59.999').getTime() : Infinity;
+    return { start, end };
+  }
+  const now = new Date();
+  if (periodo === 'hoje') return { start: new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), end: Infinity };
+  if (periodo === '7d') return { start: Date.now() - 7 * 86400000, end: Infinity };
+  if (periodo === '30d') return { start: Date.now() - 30 * 86400000, end: Infinity };
+  if (periodo === 'mes') return { start: new Date(now.getFullYear(), now.getMonth(), 1).getTime(), end: Infinity };
+  return { start: 0, end: Infinity };
+}
+
+function acharCustoItem(itemPedido) {
+  const nomeP = norm(itemPedido.nome);
+  const varP = norm(itemPedido.variacao);
+  const listaEst = Object.values(estoque);
+  const exato = listaEst.find(e => norm(e.nome) === nomeP && (!varP || norm(e.variacao) === varP));
+  if (exato && exato.custoUnitario) return Number(exato.custoUnitario);
+  const parcial = listaEst.find(e => norm(e.nome) === nomeP || nomeP.includes(norm(e.nome)));
+  return parcial ? Number(parcial.custoUnitario || 0) : 0;
+}
+
+function render() {
+  const { start, end } = getRange();
+  const busca = $('inpBusca').value.trim().toLowerCase();
+
+  let faturamento = 0, custoVendas = 0, gastos = 0, entradasExtras = 0;
+  const porItem = {};
+  const movs = [];
+
+  for (const [id, p] of Object.entries(pedidos)) {
+    if (!['confirmado', 'enviado', 'entregue'].includes(p.status)) continue;
+    const ts = Number(p.criadoEm || 0);
+    if (ts < start || ts > end) continue;
+    const itensArr = Array.isArray(p.itens) ? p.itens : [];
+    const txtBusca = `${p.codigo || ''} ${p.cliente || ''} ${p.pagamento || ''} ${itensArr.map(i => `${i.nome || ''} ${i.variacao || ''}`).join(' ')}`.toLowerCase();
+    if (busca && !txtBusca.includes(busca)) continue;
+
+    const totalPed = Number(p.total || 0);
+    faturamento += totalPed;
+
+    let custoPed = 0;
+    for (const it of itensArr) {
+      const qtd = Number(it.qtd || 1);
+      const preco = Number(it.preco || 0);
+      const custoU = acharCustoItem(it);
+      const fatItem = qtd * preco;
+      const custoItem = qtd * custoU;
+      custoPed += custoItem;
+
+      const chave = `${it.nome || 'Item'}${it.variacao ? ` (${it.variacao})` : ''}`;
+      if (!porItem[chave]) porItem[chave] = { nome: chave, qtd: 0, fat: 0, custo: 0 };
+      porItem[chave].qtd += qtd;
+      porItem[chave].fat += fatItem;
+      porItem[chave].custo += custoItem;
+    }
+    custoVendas += custoPed;
+
+    movs.push({
+      id, origem: 'pedido', tipo: 'entrada', ts,
+      titulo: `Venda ${p.codigo || id.slice(-5)} — ${p.cliente || 'Cliente'}`,
+      meta: `${dt(ts)} • ${p.pagamento || 'Venda'} • Lucro est.: ${brl(totalPed - custoPed)}`,
+      valor: totalPed
+    });
+  }
+
+  for (const [id, m] of Object.entries(financeiro)) {
+    const ts = Number(m.criadoEm || 0);
+    if (ts < start || ts > end) continue;
+    const txtBusca = `${m.categoria || ''} ${m.descricao || ''} ${m.itemNome || ''}`.toLowerCase();
+    if (busca && !txtBusca.includes(busca)) continue;
+
+    const val = Number(m.valor || 0);
+    if (m.tipo === 'entrada') entradasExtras += val;
+    else gastos += val;
+
+    movs.push({
+      id, origem: 'manual', tipo: m.tipo === 'entrada' ? 'entrada' : 'saida', ts,
+      titulo: m.descricao || m.categoria || 'Lançamento',
+      meta: `${dt(ts)} • ${m.categoria || 'Geral'}`,
+      valor: val
+    });
+  }
+
+  const lucroVendas = faturamento - custoVendas;
+  const saldoCaixa = (faturamento + entradasExtras) - gastos;
+
+  $('stFat').textContent = brl(faturamento);
+  $('stGastos').textContent = brl(gastos);
+  $('stLucroVendas').textContent = brl(lucroVendas);
+  $('stLucroVendas').className = lucroVendas >= 0 ? 'c-green' : 'c-red';
+  $('stCaixa').textContent = brl(saldoCaixa);
+  $('stCaixa').className = saldoCaixa >= 0 ? 'c-blue' : 'c-red';
+
+  const itensOrd = Object.values(porItem).sort((a, b) => b.fat - a.fat);
+  $('tbItens').innerHTML = itensOrd.length
+    ? itensOrd.map(i => {
+        const luc = i.fat - i.custo;
+        return `<tr>
+          <td>${esc(i.nome)}</td>
+          <td class="num">${i.qtd}</td>
+          <td class="num">${brl(i.fat)}</td>
+          <td class="num">${brl(i.custo)}</td>
+          <td class="num" style="color:${luc >= 0 ? '#4ade80' : '#f87171'};font-weight:600">${brl(luc)}</td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:12px">Nenhuma venda no período.</td></tr>';
+
+  movs.sort((a, b) => b.ts - a.ts);
+  ultimosMovs = movs.filter(m => filtroTipo === 'todos' || m.tipo === filtroTipo);
+
+  $('listaMov').innerHTML = ultimosMovs.length
+    ? ultimosMovs.map(m => `
+      <div class="mov">
+        <div>
+          <div class="mov-title">${esc(m.titulo)}</div>
+          <div class="mov-meta">${esc(m.meta)}</div>
+        </div>
+        <div class="row" style="gap:8px">
+          <span class="badge ${m.tipo === 'entrada' ? 'b-in' : 'b-out'}">${m.tipo === 'entrada' ? '+' : '-'} ${brl(m.valor)}</span>
+          ${m.origem === 'manual' ? `<button class="btn-red btn-sm" data-del="${esc(m.id)}">X</button>` : ''}
+        </div>
+      </div>`).join('')
+    : '<div style="text-align:center;color:#94a3b8;font-size:.86rem;padding:12px">Nenhuma movimentação encontrada.</div>';
+}
+
+function toggleLanc() {
+  const open = $('cardLanc').style.display !== 'none';
+  $('cardLanc').style.display = open ? 'none' : 'flex';
+}
+
+async function salvarLanc() {
+  const valor = parseFloat($('lValor').value);
+  const descricao = $('lDesc').value.trim();
+  if (Number.isNaN(valor) || valor <= 0) return aviso('Informe um valor válido.');
+  if (!descricao) return aviso('Informe uma descrição.');
+  const dataVal = $('lData').value;
+  const criadoEm = dataVal ? new Date(dataVal + 'T12:00:00').getTime() : Date.now();
+  try {
+    await fb('/financeiro.json', 'POST', {
+      tipo: $('lTipo').value,
+      categoria: $('lCat').value,
+      descricao,
+      valor: Number(valor.toFixed(2)),
+      criadoEm
+    });
+    $('lValor').value = '';
+    $('lDesc').value = '';
+    $('lData').value = '';
+    $('cardLanc').style.display = 'none';
+    aviso('Lançamento salvo!');
+    carregar();
+  } catch (e) { aviso('Erro: ' + e.message); }
+}
+
+$('listaMov').addEventListener('click', async (ev) => {
+  const btn = ev.target.closest('button[data-del]');
+  if (!btn) return;
+  const id = btn.dataset.del;
+  if (!confirm('Excluir este lançamento?')) return;
+  try {
+    await fb(`/financeiro/${encodeURIComponent(id)}.json`, 'DELETE');
+    delete financeiro[id];
+    render();
+    aviso('Lançamento excluído.');
+  } catch (e) { aviso('Erro: ' + e.message); }
+});
+
+function exportarCsv() {
+  if (!ultimosMovs.length) return aviso('Nada para exportar.');
+  const head = ['Data','Tipo','Descricao','Detalhes','Valor'];
+  const rows = ultimosMovs.map(m => [dt(m.ts), m.tipo, m.titulo, m.meta, m.valor.toFixed(2)].map(v => `"${String(v).replace(/"/g,'""')}"`).join(','));
+  const blob = new Blob(['\uFEFF' + [head.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `financeiro-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+$('periodos').addEventListener('click', (ev) => {
+  const p = ev.target.closest('button[data-p]');
+  if (!p) return;
+  periodo = p.dataset.p;
+  $('dIni').value = '';
+  $('dFim').value = '';
+  document.querySelectorAll('#periodos .pill').forEach(x => x.classList.toggle('active', x === p));
+  render();
+});
+
+$('filtroTipo').addEventListener('click', (ev) => {
+  const p = ev.target.closest('button[data-t]');
+  if (!p) return;
+  filtroTipo = p.dataset.t;
+  document.querySelectorAll('#filtroTipo .pill').forEach(x => x.classList.toggle('active', x === p));
+  render();
+});
+
+['dIni', 'dFim', 'inpBusca'].forEach(id => $(id).addEventListener('input', render));
+carregar();
+</script>
+</body>
+</html>
