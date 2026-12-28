@@ -8,9 +8,9 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top,#1a1f2c,#0b0d13);color:#e8eaf0;min-height:100vh;padding:18px;display:flex;justify-content:center}
-.wrap{width:100%;max-width:740px;display:flex;flex-direction:column;gap:14px}
+.wrap{width:100%;max-width:780px;display:flex;flex-direction:column;gap:14px}
 h1{font-family:'Cinzel',serif;color:#f6d365;text-align:center;font-size:1.5rem;letter-spacing:1px}
-.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .nav a{text-align:center;text-decoration:none;padding:9px 8px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;font-size:.84rem;font-weight:600}
 .nav a.active{background:linear-gradient(135deg,rgba(246,211,101,0.22),rgba(253,160,133,0.18));border-color:#f6d365;color:#f6d365}
 .card{background:rgba(255,255,255,0.05);border:1px solid rgba(246,211,101,0.22);border-radius:14px;padding:15px;backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:10px}
@@ -28,6 +28,7 @@ input:focus,textarea:focus{border-color:#f6d365}
 button{padding:9px 13px;border-radius:8px;border:none;font-weight:600;cursor:pointer;font-size:.84rem;transition:.15s}
 button:active{transform:scale(.98)}
 .btn-gold{background:linear-gradient(135deg,#f6d365,#fda085);color:#111}
+.btn-green{background:#16a34a;color:#fff}
 .btn-dark{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.15)}
 .btn-red{background:#dc2626;color:#fff}
 .btn-sm{padding:6px 10px;font-size:.78rem}
@@ -44,13 +45,17 @@ button:active{transform:scale(.98)}
 .b-low{background:rgba(246,211,101,0.18);color:#f6d365;border:1px solid #f6d365}
 .b-out{background:rgba(239,68,68,0.18);color:#f87171;border:1px solid #ef4444}
 .b-off{background:rgba(148,163,184,0.16);color:#cbd5e1;border:1px solid #64748b}
-.qtd-ctrl{display:flex;align-items:center;gap:6px}
-.qtd-val{min-width:34px;text-align:center;font-weight:700;font-size:1rem;color:#f6d365}
+.qtd-info{font-size:.85rem;color:#cbd5e1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qtd-info b{color:#f6d365;font-size:.95rem}
+.lucro-tag{color:#4ade80;font-weight:600;font-size:.8rem}
+.repor-box{background:rgba(246,211,101,0.06);border:1px solid rgba(246,211,101,0.32);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.preview-custo{font-size:.82rem;color:#fde047;background:rgba(0,0,0,0.35);padding:7px 10px;border-radius:8px}
 .msg{font-size:.82rem;text-align:center;min-height:18px;color:#f6d365}
 .warn{background:rgba(234,179,8,0.14);border:1px solid rgba(234,179,8,0.45);color:#fde047;border-radius:10px;padding:10px 12px;font-size:.82rem;display:none}
 .chk{display:flex;align-items:center;gap:6px;font-size:.84rem;color:#cbd5e1;cursor:pointer}
 .chk input{width:auto}
 @media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.grid3,.grid2{grid-template-columns:1fr}}
+@media(max-width:520px){.nav{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -60,6 +65,7 @@ button:active{transform:scale(.98)}
     <a href="bot.html">Bot</a>
     <a href="estoque.html" class="active">Estoque</a>
     <a href="pedidos.html">Pedidos</a>
+    <a href="financeiro.html">Financeiro</a>
   </nav>
   <div class="warn" id="fbWarn">Configure <b>FB_BASE</b> no topo do script com a URL do seu novo Firebase Realtime Database.</div>
 
@@ -83,13 +89,14 @@ button:active{transform:scale(.98)}
       <div><label>Variação (tam/cor/kit)</label><input id="fVar" placeholder="Ex: M / Kit 2"></div>
     </div>
     <div class="grid3">
-      <div><label>Preço (R$)</label><input id="fPreco" type="number" step="0.01" min="0" placeholder="79.90"></div>
-      <div><label>Quantidade</label><input id="fQtd" type="number" step="1" min="0" placeholder="10"></div>
-      <div><label>Alerta mín.</label><input id="fMin" type="number" step="1" min="0" value="3"></div>
+      <div><label>Preço de venda (R$)</label><input id="fPreco" type="number" step="0.01" min="0" placeholder="79.90"></div>
+      <div><label>Custo unitário (R$)</label><input id="fCusto" type="number" step="0.01" min="0" placeholder="0.00"></div>
+      <div><label>Quantidade inicial</label><input id="fQtd" type="number" step="1" min="0" placeholder="0"></div>
     </div>
-    <div class="grid2">
+    <div class="grid3">
+      <div><label>Alerta mín.</label><input id="fMin" type="number" step="1" min="0" value="3"></div>
       <div><label>SKU / Código (opcional)</label><input id="fSku" placeholder="Ex: CAM-PT-M"></div>
-      <div><label>Descrição p/ IA (opcional)</label><input id="fObs" placeholder="Ex: Algodão 100%, pronta entrega"></div>
+      <div><label>Descrição p/ IA (opcional)</label><input id="fObs" placeholder="Ex: Pronta entrega"></div>
     </div>
     <div class="row between">
       <label class="chk" style="margin:0;text-transform:none"><input type="checkbox" id="fAtivo" checked>Ativo (disponível para venda)</label>
@@ -121,6 +128,7 @@ const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', c
 const fbOk = () => !FB_BASE.includes('SEU-NOVO-PROJETO');
 let itens = {};
 let editId = null;
+let reporId = null;
 let filtro = 'todos';
 
 if (!fbOk()) { $('fbWarn').style.display = 'block'; $('lista').textContent = 'Aguardando configuração do Firebase.'; }
@@ -179,7 +187,27 @@ function render() {
   if (!fil.length) { $('lista').innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:.86rem;padding:12px">Nenhum produto encontrado.</div>'; return; }
   $('lista').innerHTML = fil.map((it) => {
     const st = statusOf(it);
-    const meta = [it.variacao && `Var.: ${it.variacao}`, it.sku && `SKU: ${it.sku}`, brl(it.preco), `Mín: ${it.min ?? 3}`].filter(Boolean).join(' • ');
+    const custo = Number(it.custoUnitario || 0);
+    const preco = Number(it.preco || 0);
+    const lucroUnit = preco - custo;
+    const meta = [it.variacao && `Var.: ${it.variacao}`, it.sku && `SKU: ${it.sku}`, `Venda: ${brl(preco)}`, `Custo: ${brl(custo)}`, `Mín: ${it.min ?? 3}`].filter(Boolean).join(' • ');
+    const reporHtml = reporId === it.id ? `
+      <div class="repor-box">
+        <b style="font-size:.84rem;color:#f6d365">Adicionar Estoque — ${esc(it.nome)}</b>
+        <div class="grid2">
+          <div><label>Quantidade comprada</label><input class="rQtd" type="number" min="1" step="1" placeholder="Ex: 50"></div>
+          <div><label>Valor total pago (R$)</label><input class="rValor" type="number" min="0" step="0.01" placeholder="Ex: 200.00"></div>
+        </div>
+        <div class="preview-custo" id="prev-${esc(it.id)}">Informe a quantidade e o valor pago para calcular o custo por item.</div>
+        <div class="row between">
+          <span style="font-size:.74rem;color:#94a3b8">Lança automaticamente como gasto no Financeiro.</span>
+          <div class="row" style="gap:6px">
+            <button class="btn-dark btn-sm" data-act="cancel-repor">Cancelar</button>
+            <button class="btn-gold btn-sm" data-act="confirm-repor">Confirmar Entrada</button>
+          </div>
+        </div>
+      </div>` : '';
+
     return `<div class="item" data-id="${esc(it.id)}">
       <div class="item-head">
         <div>
@@ -190,17 +218,18 @@ function render() {
       </div>
       ${it.obs ? `<div class="item-obs">${esc(it.obs)}</div>` : ''}
       <div class="row between">
-        <div class="qtd-ctrl">
-          <button class="btn-dark btn-sm" data-act="dec">-1</button>
-          <span class="qtd-val">${Number(it.qtd || 0)}</span>
-          <button class="btn-dark btn-sm" data-act="inc">+1</button>
+        <div class="qtd-info">
+          <span>Estoque: <b>${Number(it.qtd || 0)} un.</b></span>
+          ${custo > 0 ? `<span class="lucro-tag">Lucro/un.: ${brl(lucroUnit)}</span>` : ''}
         </div>
         <div class="row" style="gap:6px">
+          <button class="btn-green btn-sm" data-act="repor">+ Adicionar Estoque</button>
           <button class="btn-dark btn-sm" data-act="edit">Editar</button>
           <button class="btn-dark btn-sm" data-act="toggle">${it.ativo === false ? 'Ativar' : 'Pausar'}</button>
           <button class="btn-red btn-sm" data-act="del">Excluir</button>
         </div>
       </div>
+      ${reporHtml}
     </div>`;
   }).join('');
 }
@@ -220,7 +249,7 @@ function fecharForm() {
 function limparForm() {
   editId = null;
   $('formTitle').textContent = 'Adicionar Produto';
-  ['fNome','fVar','fPreco','fQtd','fSku','fObs'].forEach(id => $(id).value = '');
+  ['fNome','fVar','fPreco','fCusto','fQtd','fSku','fObs'].forEach(id => $(id).value = '');
   $('fMin').value = 3;
   $('fAtivo').checked = true;
 }
@@ -228,16 +257,18 @@ function limparForm() {
 async function salvarProduto() {
   const nome = $('fNome').value.trim();
   const preco = parseFloat($('fPreco').value);
-  const qtd = parseInt($('fQtd').value, 10);
+  const custo = parseFloat($('fCusto').value) || 0;
+  const qtd = parseInt($('fQtd').value, 10) || 0;
   const min = parseInt($('fMin').value, 10);
   if (!nome) return aviso('Informe o nome do produto.');
   if (Number.isNaN(preco) || preco < 0) return aviso('Informe um preço válido.');
-  if (Number.isNaN(qtd) || qtd < 0) return aviso('Informe uma quantidade válida.');
+  if (qtd < 0) return aviso('Informe uma quantidade válida.');
   const payload = {
     nome,
     variacao: $('fVar').value.trim(),
     sku: $('fSku').value.trim(),
     preco,
+    custoUnitario: custo,
     qtd,
     min: Number.isNaN(min) || min < 0 ? 3 : min,
     obs: $('fObs').value.trim(),
@@ -254,19 +285,81 @@ async function salvarProduto() {
   } catch (e) { aviso('Erro: ' + e.message); }
 }
 
+$('lista').addEventListener('input', (ev) => {
+  const box = ev.target.closest('.repor-box');
+  if (!box) return;
+  const id = ev.target.closest('.item')?.dataset.id;
+  const it = itens[id];
+  if (!it) return;
+  const qAdd = parseInt(box.querySelector('.rQtd').value, 10) || 0;
+  const vPago = parseFloat(box.querySelector('.rValor').value) || 0;
+  const prev = box.querySelector('.preview-custo');
+  if (qAdd > 0 && vPago >= 0) {
+    const custoLote = vPago / qAdd;
+    const qAtual = Number(it.qtd || 0);
+    const cAtual = Number(it.custoUnitario || 0);
+    const novoCusto = (qAtual > 0 && cAtual > 0) ? ((qAtual * cAtual) + vPago) / (qAtual + qAdd) : custoLote;
+    const lucroEst = Number(it.preco || 0) - novoCusto;
+    prev.innerHTML = `Custo deste lote: <b>${brl(custoLote)}/un.</b> • Novo custo médio: <b>${brl(novoCusto)}/un.</b> • Lucro estimado: <b>${brl(lucroEst)}/un.</b>`;
+  } else {
+    prev.textContent = 'Informe a quantidade e o valor pago para calcular o custo por item.';
+  }
+});
+
 $('lista').addEventListener('click', async (ev) => {
   const btn = ev.target.closest('button[data-act]');
   if (!btn) return;
-  const id = btn.closest('.item')?.dataset.id;
+  const itemEl = btn.closest('.item');
+  const id = itemEl?.dataset.id;
   const it = itens[id];
   if (!id || !it) return;
   const act = btn.dataset.act;
   try {
-    if (act === 'dec' || act === 'inc') {
-      const nova = Math.max(0, Number(it.qtd || 0) + (act === 'inc' ? 1 : -1));
-      await fb(`/estoque/${encodeURIComponent(id)}.json`, 'PATCH', { qtd: nova, atualizadoEm: Date.now() });
-      it.qtd = nova;
+    if (act === 'repor') {
+      reporId = reporId === id ? null : id;
       render();
+    } else if (act === 'cancel-repor') {
+      reporId = null;
+      render();
+    } else if (act === 'confirm-repor') {
+      const box = itemEl.querySelector('.repor-box');
+      const qAdd = parseInt(box.querySelector('.rQtd').value, 10);
+      const vPago = parseFloat(box.querySelector('.rValor').value);
+      if (!qAdd || qAdd <= 0) return aviso('Informe uma quantidade válida (maior que 0).');
+      if (Number.isNaN(vPago) || vPago < 0) return aviso('Informe o valor total pago.');
+
+      const qAtual = Number(it.qtd || 0);
+      const cAtual = Number(it.custoUnitario || 0);
+      const custoLote = vPago / qAdd;
+      const novoCusto = (qAtual > 0 && cAtual > 0) ? ((qAtual * cAtual) + vPago) / (qAtual + qAdd) : custoLote;
+      const novaQtd = qAtual + qAdd;
+
+      aviso('Salvando entrada de estoque...');
+      await fb(`/estoque/${encodeURIComponent(id)}.json`, 'PATCH', {
+        qtd: novaQtd,
+        custoUnitario: Number(novoCusto.toFixed(4)),
+        atualizadoEm: Date.now()
+      });
+
+      if (vPago > 0) {
+        await fb('/financeiro.json', 'POST', {
+          tipo: 'saida',
+          categoria: 'Compra de Estoque',
+          descricao: `Reposição: ${it.nome}${it.variacao ? ` (${it.variacao})` : ''} — ${qAdd} un. (${brl(custoLote)}/un.)`,
+          valor: Number(vPago.toFixed(2)),
+          itemId: id,
+          itemNome: it.nome,
+          qtd: qAdd,
+          custoUnitario: Number(custoLote.toFixed(4)),
+          criadoEm: Date.now()
+        });
+      }
+
+      it.qtd = novaQtd;
+      it.custoUnitario = Number(novoCusto.toFixed(4));
+      reporId = null;
+      render();
+      aviso(`+${qAdd} un. adicionadas! Custo médio atualizado para ${brl(novoCusto)}/un.`);
     } else if (act === 'toggle') {
       const ativo = it.ativo === false;
       await fb(`/estoque/${encodeURIComponent(id)}.json`, 'PATCH', { ativo, atualizadoEm: Date.now() });
@@ -279,6 +372,7 @@ $('lista').addEventListener('click', async (ev) => {
       $('fVar').value = it.variacao || '';
       $('fSku').value = it.sku || '';
       $('fPreco').value = it.preco ?? '';
+      $('fCusto').value = it.custoUnitario ?? '';
       $('fQtd').value = it.qtd ?? 0;
       $('fMin').value = it.min ?? 3;
       $('fObs').value = it.obs || '';
@@ -305,7 +399,7 @@ $('filtros').addEventListener('click', (ev) => {
 
 $('inpBusca').addEventListener('input', render);
 carregar();
-setInterval(carregar, 8000);
+setInterval(() => { if (!reporId) carregar(); }, 10000);
 </script>
 </body>
 </html>
