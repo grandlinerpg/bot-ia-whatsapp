@@ -20,11 +20,13 @@ h1{font-family:'Cinzel',serif;color:#f6d365;text-align:center;font-size:1.5rem;l
 .stat span{font-size:.72rem;color:#94a3b8;text-transform:uppercase}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.filter-bar{display:grid;grid-template-columns:1fr 220px;gap:8px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
 label{font-size:.74rem;color:#aab2c5;text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:4px}
-input,textarea{width:100%;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.35);color:#fff;font-size:.9rem;outline:none;font-family:inherit}
-input:focus,textarea:focus{border-color:#f6d365}
+input,textarea,select{width:100%;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.35);color:#fff;font-size:.9rem;outline:none;font-family:inherit}
+select option{background:#121620;color:#fff}
+input:focus,textarea:focus,select:focus{border-color:#f6d365}
 button{padding:9px 13px;border-radius:8px;border:none;font-weight:600;cursor:pointer;font-size:.84rem;transition:.15s}
 button:active{transform:scale(.98)}
 .btn-gold{background:linear-gradient(135deg,#f6d365,#fda085);color:#111}
@@ -37,8 +39,9 @@ button:active{transform:scale(.98)}
 .pill.active{border-color:#f6d365;color:#f6d365;background:rgba(246,211,101,0.14)}
 .item{background:rgba(0,0,0,0.32);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.item-title{font-weight:700;font-size:.98rem;color:#fff}
-.item-meta{font-size:.78rem;color:#94a3b8;margin-top:2px}
+.item-title{font-weight:700;font-size:.98rem;color:#fff;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cat-tag{font-size:.68rem;font-weight:600;padding:2px 8px;border-radius:12px;background:rgba(246,211,101,0.12);border:1px solid rgba(246,211,101,0.35);color:#f6d365}
+.item-meta{font-size:.78rem;color:#94a3b8;margin-top:3px}
 .item-obs{font-size:.8rem;color:#cbd5e1;background:rgba(255,255,255,0.04);border-radius:6px;padding:6px 8px}
 .badge{padding:3px 9px;border-radius:20px;font-size:.7rem;font-weight:700;text-transform:uppercase;white-space:nowrap}
 .b-ok{background:rgba(34,197,94,0.18);color:#4ade80;border:1px solid #22c55e}
@@ -54,7 +57,7 @@ button:active{transform:scale(.98)}
 .warn{background:rgba(234,179,8,0.14);border:1px solid rgba(234,179,8,0.45);color:#fde047;border-radius:10px;padding:10px 12px;font-size:.82rem;display:none}
 .chk{display:flex;align-items:center;gap:6px;font-size:.84rem;color:#cbd5e1;cursor:pointer}
 .chk input{width:auto}
-@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.grid3,.grid2{grid-template-columns:1fr}}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.grid3,.grid2,.filter-bar{grid-template-columns:1fr}}
 @media(max-width:520px){.nav{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -84,19 +87,24 @@ button:active{transform:scale(.98)}
 
   <div class="card" id="cardForm" style="display:none">
     <b style="color:#f6d365;font-size:.92rem" id="formTitle">Adicionar Produto</b>
-    <div class="grid2">
-      <div><label>Nome do produto</label><input id="fNome" placeholder="Ex: Camiseta Preta"></div>
-      <div><label>Variação (tam/cor/kit)</label><input id="fVar" placeholder="Ex: M / Kit 2"></div>
+    <div class="grid3">
+      <div><label>Nome do produto</label><input id="fNome" placeholder="Ex: Seda RAW Classic"></div>
+      <div>
+        <label>Categoria</label>
+        <input id="fCat" list="dlCats" placeholder="Ex: Sedas e Blunts">
+        <datalist id="dlCats"></datalist>
+      </div>
+      <div><label>Variação (tam/cor/kit)</label><input id="fVar" placeholder="Ex: King Size Slim"></div>
     </div>
     <div class="grid3">
-      <div><label>Preço de venda (R$)</label><input id="fPreco" type="number" step="0.01" min="0" placeholder="79.90"></div>
+      <div><label>Preço de venda (R$)</label><input id="fPreco" type="number" step="0.01" min="0" placeholder="10.00"></div>
       <div><label>Custo unitário (R$)</label><input id="fCusto" type="number" step="0.01" min="0" placeholder="0.00"></div>
       <div><label>Quantidade inicial</label><input id="fQtd" type="number" step="1" min="0" placeholder="0"></div>
     </div>
     <div class="grid3">
       <div><label>Alerta mín.</label><input id="fMin" type="number" step="1" min="0" value="3"></div>
-      <div><label>SKU / Código (opcional)</label><input id="fSku" placeholder="Ex: CAM-PT-M"></div>
-      <div><label>Descrição p/ IA (opcional)</label><input id="fObs" placeholder="Ex: Pronta entrega"></div>
+      <div><label>SKU / Código (opcional)</label><input id="fSku" placeholder="Ex: SED-001"></div>
+      <div><label>Descrição p/ IA e Catálogo</label><input id="fObs" placeholder="Ex: Papel natural sem cloro"></div>
     </div>
     <div class="row between">
       <label class="chk" style="margin:0;text-transform:none"><input type="checkbox" id="fAtivo" checked>Ativo (disponível para venda)</label>
@@ -108,7 +116,12 @@ button:active{transform:scale(.98)}
   </div>
 
   <div class="card">
-    <input id="inpBusca" placeholder="Buscar produto, variação ou SKU...">
+    <div class="filter-bar">
+      <input id="inpBusca" placeholder="Buscar produto, variação, categoria ou SKU...">
+      <select id="selCat" aria-label="Filtrar por categoria">
+        <option value="todas">Todas as categorias</option>
+      </select>
+    </div>
     <div class="pills" id="filtros">
       <button class="pill active" data-f="todos">Todos</button>
       <button class="pill" data-f="ok">Disponíveis</button>
@@ -122,6 +135,18 @@ button:active{transform:scale(.98)}
 
 <script>
 const FB_BASE = "https://bot-ia-2961e-default-rtdb.firebaseio.com";
+const CATS_PADRAO = [
+  "Sedas e Blunts",
+  "Piteiras e Filtros",
+  "Dichavadores",
+  "Preparo e Cuias",
+  "Isqueiros e Maçaricos",
+  "Bongs, Pipes e Dab",
+  "Armazenamento e Anti-Odor",
+  "Bandejas e Cinzeiros",
+  "Narguilé",
+  "Limpeza e Manutenção"
+];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -130,6 +155,7 @@ let itens = {};
 let editId = null;
 let reporId = null;
 let filtro = 'todos';
+let filtroCat = 'todas';
 
 if (!fbOk()) { $('fbWarn').style.display = 'block'; $('lista').textContent = 'Aguardando configuração do Firebase.'; }
 const aviso = (t) => $('feedback').textContent = t;
@@ -149,8 +175,33 @@ async function carregar() {
   if (!fbOk()) return;
   try {
     itens = (await fb('/estoque.json')) || {};
+    atualizarCategorias();
     render();
   } catch (e) { aviso('Erro ao carregar: ' + e.message); }
+}
+
+function catOf(it) {
+  const c = String(it.categoria || '').trim();
+  return c || 'Sem categoria';
+}
+
+function atualizarCategorias() {
+  const cont = {};
+  for (const it of Object.values(itens)) {
+    const c = catOf(it);
+    cont[c] = (cont[c] || 0) + 1;
+  }
+  const cats = Object.keys(cont).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const sel = $('selCat');
+  const atual = filtroCat;
+  sel.innerHTML = `<option value="todas">Todas as categorias (${Object.keys(itens).length})</option>` +
+    cats.map((c) => `<option value="${esc(c)}">${esc(c)} (${cont[c]})</option>`).join('');
+  sel.value = cats.includes(atual) ? atual : 'todas';
+  filtroCat = sel.value;
+
+  const dlSet = new Set([...CATS_PADRAO, ...cats.filter(c => c !== 'Sem categoria')]);
+  $('dlCats').innerHTML = [...dlSet].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+    .map((c) => `<option value="${esc(c)}"></option>`).join('');
 }
 
 function statusOf(it) {
@@ -178,10 +229,11 @@ function render() {
   const busca = $('inpBusca').value.trim().toLowerCase();
   const fil = arr.filter((it) => {
     const st = statusOf(it).k;
+    if (filtroCat !== 'todas' && catOf(it) !== filtroCat) return false;
     if (filtro === 'ok' && (st !== 'ok' && st !== 'baixo')) return false;
     if (filtro !== 'todos' && filtro !== 'ok' && st !== filtro) return false;
     if (!busca) return true;
-    return `${it.nome || ''} ${it.variacao || ''} ${it.sku || ''} ${it.obs || ''}`.toLowerCase().includes(busca);
+    return `${it.nome || ''} ${it.variacao || ''} ${it.categoria || ''} ${it.sku || ''} ${it.obs || ''}`.toLowerCase().includes(busca);
   });
 
   if (!fil.length) { $('lista').innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:.86rem;padding:12px">Nenhum produto encontrado.</div>'; return; }
@@ -190,6 +242,7 @@ function render() {
     const custo = Number(it.custoUnitario || 0);
     const preco = Number(it.preco || 0);
     const lucroUnit = preco - custo;
+    const cat = catOf(it);
     const meta = [it.variacao && `Var.: ${it.variacao}`, it.sku && `SKU: ${it.sku}`, `Venda: ${brl(preco)}`, `Custo: ${brl(custo)}`, `Mín: ${it.min ?? 3}`].filter(Boolean).join(' • ');
     const reporHtml = reporId === it.id ? `
       <div class="repor-box">
@@ -211,7 +264,7 @@ function render() {
     return `<div class="item" data-id="${esc(it.id)}">
       <div class="item-head">
         <div>
-          <div class="item-title">${esc(it.nome)}</div>
+          <div class="item-title">${esc(it.nome)} <span class="cat-tag">${esc(cat)}</span></div>
           <div class="item-meta">${esc(meta)}</div>
         </div>
         <span class="badge ${st.cls}">${st.txt}</span>
@@ -249,13 +302,14 @@ function fecharForm() {
 function limparForm() {
   editId = null;
   $('formTitle').textContent = 'Adicionar Produto';
-  ['fNome','fVar','fPreco','fCusto','fQtd','fSku','fObs'].forEach(id => $(id).value = '');
+  ['fNome','fCat','fVar','fPreco','fCusto','fQtd','fSku','fObs'].forEach(id => $(id).value = '');
   $('fMin').value = 3;
   $('fAtivo').checked = true;
 }
 
 async function salvarProduto() {
   const nome = $('fNome').value.trim();
+  const categoria = $('fCat').value.trim() || 'Outros';
   const preco = parseFloat($('fPreco').value);
   const custo = parseFloat($('fCusto').value) || 0;
   const qtd = parseInt($('fQtd').value, 10) || 0;
@@ -265,6 +319,7 @@ async function salvarProduto() {
   if (qtd < 0) return aviso('Informe uma quantidade válida.');
   const payload = {
     nome,
+    categoria,
     variacao: $('fVar').value.trim(),
     sku: $('fSku').value.trim(),
     preco,
@@ -369,6 +424,7 @@ $('lista').addEventListener('click', async (ev) => {
       editId = id;
       $('formTitle').textContent = 'Editar Produto';
       $('fNome').value = it.nome || '';
+      $('fCat').value = it.categoria || '';
       $('fVar').value = it.variacao || '';
       $('fSku').value = it.sku || '';
       $('fPreco').value = it.preco ?? '';
@@ -383,6 +439,7 @@ $('lista').addEventListener('click', async (ev) => {
       if (!confirm(`Excluir "${it.nome}" do estoque?`)) return;
       await fb(`/estoque/${encodeURIComponent(id)}.json`, 'DELETE');
       delete itens[id];
+      atualizarCategorias();
       render();
       aviso('Produto excluído.');
     }
@@ -394,6 +451,11 @@ $('filtros').addEventListener('click', (ev) => {
   if (!p) return;
   filtro = p.dataset.f;
   document.querySelectorAll('#filtros .pill').forEach(x => x.classList.toggle('active', x === p));
+  render();
+});
+
+$('selCat').addEventListener('change', (ev) => {
+  filtroCat = ev.target.value;
   render();
 });
 
