@@ -10,11 +10,11 @@
 body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top,#1a1f2c,#0b0d13);color:#e8eaf0;min-height:100vh;padding:18px;display:flex;justify-content:center}
 .wrap{width:100%;max-width:780px;display:flex;flex-direction:column;gap:14px}
 h1{font-family:'Cinzel',serif;color:#f6d365;text-align:center;font-size:1.5rem;letter-spacing:1px}
-.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .nav a{text-align:center;text-decoration:none;padding:9px 8px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;font-size:.84rem;font-weight:600}
 .nav a.active{background:linear-gradient(135deg,rgba(246,211,101,0.22),rgba(253,160,133,0.18));border-color:#f6d365;color:#f6d365}
 .card{background:rgba(255,255,255,0.05);border:1px solid rgba(246,211,101,0.22);border-radius:14px;padding:15px;backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:10px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:rgba(0,0,0,0.32);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;text-align:center}
 .stat b{display:block;font-size:1.15rem;color:#f6d365}
 .stat span{font-size:.7rem;color:#94a3b8;text-transform:uppercase}
@@ -49,7 +49,8 @@ button:active{transform:scale(.98)}
 .item-row{display:grid;grid-template-columns:2fr .7fr 1fr auto;gap:6px;align-items:center}
 .msg{font-size:.82rem;text-align:center;min-height:18px;color:#f6d365}
 .warn{background:rgba(234,179,8,0.14);border:1px solid rgba(234,179,8,0.45);color:#fde047;border-radius:10px;padding:10px 12px;font-size:.82rem;display:none}
-@media(max-width:580px){.stats{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.item-row{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){.grid2{grid-template-columns:1fr}.item-row{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.nav{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -59,6 +60,7 @@ button:active{transform:scale(.98)}
     <a href="bot.html">Bot</a>
     <a href="estoque.html">Estoque</a>
     <a href="pedidos.html" class="active">Pedidos</a>
+    <a href="financeiro.html">Financeiro</a>
   </nav>
   <div class="warn" id="fbWarn">Configure <b>FB_BASE</b> no topo do script com a URL do seu novo Firebase Realtime Database.</div>
 
@@ -66,7 +68,6 @@ button:active{transform:scale(.98)}
     <div class="stat"><b id="stTot">0</b><span>Pedidos</span></div>
     <div class="stat"><b id="stPend">0</b><span>Pendentes</span></div>
     <div class="stat"><b id="stAnd">0</b><span>Conf./Enviados</span></div>
-    <div class="stat"><b id="stFat">R$ 0,00</b><span>Faturamento</span></div>
   </div>
 
   <div class="row between">
@@ -133,7 +134,7 @@ const fbOk = () => !FB_BASE.includes('SEU-NOVO-PROJETO');
 let pedidos = {};
 let filtro = 'todos';
 
-if (!fbOk()) { $('fbWarn').style.display = 'block'; $('lista').textContent = 'Aguardando configuração do Firebase.'; }
+if (!fbOk()) { $('fbWarn').style.display = 'block';$('lista').textContent = 'Aguardando configuração do Firebase.'; }
 const aviso = (t) => $('feedback').textContent = t;
 
 async function fb(path, method = 'GET', body = null) {
@@ -161,16 +162,14 @@ function fmtItens(itens) {
 
 function render() {
   const arr = Object.entries(pedidos).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
-  let pend = 0, and = 0, fat = 0;
+  let pend = 0, and = 0;
   for (const p of arr) {
     if (p.status === 'pendente') pend++;
     if (p.status === 'confirmado' || p.status === 'enviado') and++;
-    if (['confirmado','enviado','entregue'].includes(p.status)) fat += Number(p.total || 0);
   }
   $('stTot').textContent = arr.length;
   $('stPend').textContent = pend;
   $('stAnd').textContent = and;
-  $('stFat').textContent = brl(fat);
 
   const busca = $('inpBusca').value.trim().toLowerCase();
   const fil = arr.filter((p) => {
@@ -211,8 +210,7 @@ function render() {
 }
 
 function toggleManual() {
-  const open = $('cardManual').style.display !== 'none';
-  $('cardManual').style.display = open ? 'none' : 'flex';
+  const open = $('cardManual').style.display !== 'none';$('cardManual').style.display = open ? 'none' : 'flex';
   if (!open && !$('mItens').children.length) addLinhaItem();
 }
 
@@ -262,8 +260,7 @@ async function salvarManual() {
   try {
     await fb('/pedidos.json', 'POST', payload);
     ['mCli','mWpp','mCep','mEnd','mObs'].forEach(id => $(id).value = '');
-    $('mItens').innerHTML = '';
-    $('cardManual').style.display = 'none';
+    $('mItens').innerHTML = '';$('cardManual').style.display = 'none';
     aviso('Pedido salvo!');
     carregar();
   } catch (e) { aviso('Erro: ' + e.message); }
