@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Catálogo — Loja</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top,#1a1f2c,#0b0d13);color:#e8eaf0;min-height:100vh;padding:18px;display:flex;justify-content:center}
+.wrap{width:100%;max-width:780px;display:flex;flex-direction:column;gap:14px}
+header{text-align:center;display:flex;flex-direction:column;gap:4px}
+h1{font-family:'Cinzel',serif;color:#f6d365;font-size:1.6rem;letter-spacing:1px}
+.sub{font-size:.84rem;color:#94a3b8}
+.search-box{position:relative}
+.search-box input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(246,211,101,0.28);background:rgba(255,255,255,0.05);color:#fff;font-size:.92rem;outline:none;font-family:inherit;backdrop-filter:blur(10px)}
+.search-box input:focus{border-color:#f6d365;background:rgba(0,0,0,0.42)}
+.cat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.cat-card{background:rgba(255,255,255,0.05);border:1px solid rgba(246,211,101,0.22);border-radius:14px;padding:16px 14px;backdrop-filter:blur(10px);cursor:pointer;display:flex;flex-direction:column;gap:8px;text-align:left;color:inherit;transition:.16s}
+.cat-card:hover{border-color:#f6d365;background:rgba(246,211,101,0.09);transform:translateY(-2px)}
+.cat-card:active{transform:scale(.98)}
+.cat-ico{font-size:1.65rem;line-height:1}
+.cat-name{font-weight:700;font-size:.98rem;color:#fff}
+.cat-count{font-size:.76rem;color:#f6d365;font-weight:600}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.btn-back{padding:8px 13px;border-radius:10px;border:1px solid rgba(246,211,101,0.35);background:rgba(246,211,101,0.1);color:#f6d365;font-weight:600;font-size:.84rem;cursor:pointer;font-family:inherit}
+.btn-back:active{transform:scale(.97)}
+.sec-title{font-family:'Cinzel',serif;color:#f6d365;font-size:1.15rem}
+.prod-list{display:flex;flex-direction:column;gap:9px}
+.prod{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:13px;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;backdrop-filter:blur(10px)}
+.prod-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.prod-name{font-weight:700;font-size:.96rem;color:#fff}
+.prod-var{font-size:.8rem;color:#f6d365;font-weight:600}
+.prod-obs{font-size:.8rem;color:#94a3b8;line-height:1.35;margin-top:2px}
+.prod-cat-mini{font-size:.7rem;color:#cbd5e1;opacity:.8;margin-top:2px}
+.prod-price{font-weight:700;font-size:1.08rem;color:#4ade80;white-space:nowrap;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);padding:6px 11px;border-radius:10px}
+.empty{text-align:center;color:#94a3b8;font-size:.9rem;padding:28px 12px;background:rgba(255,255,255,0.03);border:1px dashed rgba(255,255,255,0.12);border-radius:14px}
+@media(max-width:480px){.cat-grid{grid-template-columns:1fr}.prod{flex-direction:column;align-items:flex-start}.prod-price{align-self:flex-end}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Catálogo da Loja</h1>
+    <p class="sub">Produtos disponíveis à pronta entrega</p>
+  </header>
+
+  <div class="search-box">
+    <input id="inpBusca" placeholder="Buscar produto no catálogo...">
+  </div>
+
+  <main id="conteudo">
+    <div class="empty">Carregando catálogo...</div>
+  </main>
+</div>
+
+<script>
+const FB_BASE = "https://bot-ia-2961e-default-rtdb.firebaseio.com";
+const ICONES = {
+  "Sedas e Blunts": "🧻",
+  "Piteiras e Filtros": "🌀",
+  "Dichavadores": "⚙️",
+  "Preparo e Cuias": "✂️",
+  "Isqueiros e Maçaricos": "🔥",
+  "Bongs, Pipes e Dab": "🫧",
+  "Armazenamento e Anti-Odor": "📦",
+  "Bandejas e Cinzeiros": "🍽️",
+  "Narguilé": "💨",
+  "Limpeza e Manutenção": "✨"
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+let produtos = [];
+let catAtual = null;
+
+async function carregar() {
+  try {
+    const r = await fetch(FB_BASE + '/estoque.json');
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = (await r.json()) || {};
+    produtos = Object.values(data)
+      .filter((it) => it && it.ativo !== false && Number(it.qtd || 0) > 0)
+      .map((it) => ({
+        nome: it.nome || 'Produto',
+        categoria: String(it.categoria || '').trim() || 'Outros',
+        variacao: String(it.variacao || '').trim(),
+        obs: String(it.obs || '').trim(),
+        preco: Number(it.preco || 0)
+      }))
+      .sort((a, b) => `${a.nome} ${a.variacao}`.localeCompare(`${b.nome} ${b.variacao}`, 'pt-BR'));
+
+    lerHash();
+    render();
+  } catch (e) {
+    $('conteudo').innerHTML = `<div class="empty">Não foi possível carregar o catálogo agora. Tente novamente em instantes.</div>`;
+  }
+}
+
+function lerHash() {
+  const h = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim();
+  if (h && produtos.some((p) => p.categoria === h)) catAtual = h;
+  else catAtual = null;
+}
+
+function abrirCategoria(cat) {
+  catAtual = cat;
+  $('inpBusca').value = '';
+  history.pushState({ cat }, '', '#' + encodeURIComponent(cat));
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function voltarCategorias() {
+  catAtual = null;
+  $('inpBusca').value = '';
+  if (location.hash) history.pushState({}, '', location.pathname + location.search);
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cardProduto(p, mostrarCat = false) {
+  return `
+    <div class="prod">
+      <div class="prod-info">
+        <div class="prod-name">${esc(p.nome)}</div>
+        ${p.variacao ? `<div class="prod-var">${esc(p.variacao)}</div>` : ''}
+        ${p.obs ? `<div class="prod-obs">${esc(p.obs)}</div>` : ''}
+        ${mostrarCat ? `<div class="prod-cat-mini">Categoria: ${esc(p.categoria)}</div>` : ''}
+      </div>
+      <div class="prod-price">${brl(p.preco)}</div>
+    </div>`;
+}
+
+function render() {
+  const el = $('conteudo');
+  const busca = $('inpBusca').value.trim().toLowerCase();
+
+  if (!produtos.length) {
+    el.innerHTML = '<div class="empty">Nenhum produto disponível no momento.</div>';
+    return;
+  }
+
+  if (busca) {
+    const base = catAtual ? produtos.filter((p) => p.categoria === catAtual) : produtos;
+    const achados = base.filter((p) => `${p.nome} ${p.variacao} ${p.obs} ${p.categoria}`.toLowerCase().includes(busca));
+    const header = catAtual
+      ? `<div class="topbar"><button class="btn-back" onclick="voltarCategorias()">← Categorias</button><div class="sec-title">${esc(catAtual)}</div></div>`
+      : `<div class="topbar"><div class="sec-title">Resultados da busca (${achados.length})</div></div>`;
+    el.innerHTML = header + (achados.length
+      ? `<div class="prod-list" style="margin-top:10px">${achados.map((p) => cardProduto(p, !catAtual)).join('')}</div>`
+      : `<div class="empty" style="margin-top:10px">Nenhum produto encontrado para "${esc(busca)}".</div>`);
+    return;
+  }
+
+  if (!catAtual) {
+    const grupos = {};
+    for (const p of produtos) {
+      grupos[p.categoria] = (grupos[p.categoria] || 0) + 1;
+    }
+    const cats = Object.keys(grupos).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    el.innerHTML = `<div class="cat-grid">` + cats.map((c) => {
+      const qtd = grupos[c];
+      const ico = ICONES[c] || '🛍️';
+      return `
+        <button class="cat-card" data-cat="${esc(c)}">
+          <span class="cat-ico">${ico}</span>
+          <span class="cat-name">${esc(c)}</span>
+          <span class="cat-count">${qtd} ${qtd === 1 ? 'item disponível' : 'itens disponíveis'}</span>
+        </button>`;
+    }).join('') + `</div>`;
+    return;
+  }
+
+  const lista = produtos.filter((p) => p.categoria === catAtual);
+  const ico = ICONES[catAtual] || '🛍️';
+  el.innerHTML = `
+    <div class="topbar">
+      <button class="btn-back" onclick="voltarCategorias()">← Voltar às categorias</button>
+      <div class="sec-title">${ico} ${esc(catAtual)}</div>
+    </div>
+    <div class="prod-list" style="margin-top:10px">
+      ${lista.length ? lista.map((p) => cardProduto(p, false)).join('') : '<div class="empty">Nenhum item disponível nesta categoria.</div>'}
+    </div>`;
+}
+
+$('conteudo').addEventListener('click', (ev) => {
+  const card = ev.target.closest('.cat-card');
+  if (card) abrirCategoria(card.dataset.cat);
+});
+
+$('inpBusca').addEventListener('input', render);
+window.addEventListener('popstate', () => { lerHash(); render(); });
+
+carregar();
+</script>
+</body>
+</html>
