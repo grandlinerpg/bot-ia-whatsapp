@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Bot — Loja</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top,#1a1f2c,#0b0d13);color:#e8eaf0;min-height:100vh;padding:20px;display:flex;justify-content:center}
-.wrap{width:100%;max-width:540px;display:flex;flex-direction:column;gap:14px}
+body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top,#1a1f2c,#0b0d13);color:#e8eaf0;min-height:100vh;padding:18px;display:flex;justify-content:center}
+.wrap{width:100%;max-width:780px;display:flex;flex-direction:column;gap:14px}
 h1{font-family:'Cinzel',serif;color:#f6d365;text-align:center;font-size:1.5rem;letter-spacing:1px}
-.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .nav a{text-align:center;text-decoration:none;padding:9px 8px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;font-size:.84rem;font-weight:600}
 .nav a.active{background:linear-gradient(135deg,rgba(246,211,101,0.22),rgba(253,160,133,0.18));border-color:#f6d365;color:#f6d365}
 .card{background:rgba(255,255,255,0.05);border:1px solid rgba(246,211,101,0.22);border-radius:14px;padding:16px;backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:10px}
@@ -34,6 +34,7 @@ button:active{transform:scale(.98)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .logs{background:#07090d;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px;font-family:monospace;font-size:.76rem;color:#94a3b8;max-height:170px;overflow-y:auto;line-height:1.45}
 .msg{font-size:.82rem;text-align:center;min-height:18px;color:#f6d365}
+@media(max-width:520px){.nav{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -43,6 +44,7 @@ button:active{transform:scale(.98)}
     <a href="bot.html" class="active">Bot</a>
     <a href="estoque.html">Estoque</a>
     <a href="pedidos.html">Pedidos</a>
+    <a href="financeiro.html">Financeiro</a>
   </nav>
 
   <div class="card">
@@ -107,12 +109,12 @@ async function carregarConfigFirebase() {
     if (d && d.url) {
       botUrl = String(d.url).trim().replace(/\/+$/, '');
       localStorage.setItem('loja_bot_url', botUrl);
-      if (document.activeElement !== $('inpUrl')) $('inpUrl').value = botUrl;
+      if (document.activeElement !== $('inpUrl'))$('inpUrl').value = botUrl;
     }
     if (d && d.pass) {
       botPass = String(d.pass).trim();
       localStorage.setItem('loja_bot_pass', botPass);
-      if (document.activeElement !== $('inpSenha')) $('inpSenha').value = botPass;
+      if (document.activeElement !== $('inpSenha'))$('inpSenha').value = botPass;
     }
   } catch (_) {}
 }
@@ -156,11 +158,10 @@ async function atualizarStatus() {
     else if (d.status === 'connecting' || d.status === 'pairing') { b.className = 'badge st-wait'; b.textContent = d.status === 'pairing' ? 'Aguardando Código' : 'Conectando...'; }
     else { b.className = 'badge st-off'; b.textContent = 'Desconectado'; }
 
-    if (d.numero && document.activeElement !== $('inpNumero')) $('inpNumero').value = d.numero;
+    if (d.numero && document.activeElement !== $('inpNumero'))$('inpNumero').value = d.numero;
 
     if (d.pairingCode && d.status !== 'open') {
-      $('codeArea').style.display = 'block';
-      $('pairingCode').textContent = d.pairingCode;
+      $('codeArea').style.display = 'block';$('pairingCode').textContent = d.pairingCode;
     } else {
       $('codeArea').style.display = 'none';
     }
@@ -168,8 +169,7 @@ async function atualizarStatus() {
     $('logsBox').innerHTML = (d.logs || []).map(l => `<div>${l}</div>`).join('') || 'Sem logs ainda.';
   } catch (e) {
     $('statusBadge').className = 'badge st-off';
-    $('statusBadge').textContent = 'Sem resposta';
-    $('logsBox').textContent = e.message;
+    $('statusBadge').textContent = 'Sem resposta';$('logsBox').textContent = e.message;
   }
 }
 
